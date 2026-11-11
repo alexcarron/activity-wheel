@@ -58,6 +58,7 @@ export function WheelView({
 }: Props) {
 	const wheel = useWheel();
 	const [busy, setBusy] = useState(false);
+	const [resultWhoseLandedSliceWasRemoved, setResultWhoseLandedSliceWasRemoved] = useState<typeof wheel.result>(null);
 	const now = useNow();
 
 	const remainingActivities = session.remainingActivities;
@@ -150,6 +151,10 @@ export function WheelView({
 		onRateLater(landedOnActivity.id);
 	}, [landedOnActivity, onRateLater]);
 
+	const handleGoWithThis = useCallback(() => {
+		setResultWhoseLandedSliceWasRemoved(wheel.result);
+	}, [wheel.result]);
+
 	const handleSpinAgain = useCallback(() => {
 		if (landedOnActivity)
 			session.excludeActivity(landedOnActivity.id);
@@ -188,6 +193,8 @@ export function WheelView({
 	const currentRotation = wheel.rotationDeg;
 	const targetRotation = wheel.result?.targetRotationDegrees ?? wheel.rotationDeg;
 
+	const wasLandedSliceRemoved = wheel.result !== null && wheel.result === resultWhoseLandedSliceWasRemoved;
+	const removedActivityID = wasLandedSliceRemoved ? wheel.result?.landedOnActivity.id : null;
 	const displayedActivities = wheel.result?.orderedDisplayedActivities ?? sortedActivities;
 	const displayedSliceProbabilities = wheel.result?.displaySliceProbabilities ?? sliceProbabilities;
 
@@ -220,6 +227,7 @@ export function WheelView({
 				targetRotationDeg={targetRotation}
 				animating={isAnimating}
 				onComplete={handleAnimationComplete}
+				removedActivityID={removedActivityID}
 			/>
 
 			{isIdle && (
@@ -280,6 +288,7 @@ export function WheelView({
 					shouldRateLaterByDefault={shouldRateLaterByDefault}
 					onRateLater={handleRateLater}
 					onChooseToRateLater={handleChooseToRateLater}
+					onGoWithThis={handleGoWithThis}
 					onRate={(action) => void handleFeedback(action)}
 					onSpinAgain={handleSpinAgain}
 					onResetSession={handleResetSession}

@@ -66,6 +66,7 @@ interface Props {
 	readonly landedOnActivity: Activity;
 	readonly remainingActivityCount: number;
 	onRate(action: RatingFeedbackAction): void;
+	onGoWithThis(): void;
 	readonly shouldRateLaterByDefault: boolean;
 	onRateLater(): void;
 	onChooseToRateLater(): void;
@@ -82,6 +83,7 @@ export function PostSpinActions(props: Props) {
 		landedOnActivity,
 		remainingActivityCount,
 		onRate,
+		onGoWithThis,
 		shouldRateLaterByDefault,
 		onRateLater,
 		onChooseToRateLater,
@@ -96,6 +98,7 @@ export function PostSpinActions(props: Props) {
 	const isDeciding = step === 'deciding';
 	const isRating = step === 'rating';
 	const isWaitingToRate = step === 'waitingToRate';
+	const shouldShowResetWheelAsPrimaryButton = isWaitingToRate && !canSpinAgain;
 
 	const [editing, setEditing] = useState(false);
 	// draft is only populated when entering edit mode. The displayed name when not editing always comes from landedOnActivity.name directly (the live prop).
@@ -130,6 +133,7 @@ export function PostSpinActions(props: Props) {
 	const canUseHotkeys = !busy && !editing;
 	const canUseRatingHotkeys = canUseHotkeys && isRating;
 	const goWithThis = useCallback(() => {
+		onGoWithThis();
 		if (shouldRateLaterByDefault) {
 			onChooseToRateLater();
 			setWasChosenAutomatically(true);
@@ -137,7 +141,7 @@ export function PostSpinActions(props: Props) {
 			return;
 		}
 		setStep('rating');
-	}, [shouldRateLaterByDefault, onChooseToRateLater]);
+	}, [onGoWithThis, shouldRateLaterByDefault, onChooseToRateLater]);
 	const rateLater = useCallback(() => {
 		if (wasChosenAutomatically) {
 			setStep('waitingToRate');
@@ -173,10 +177,33 @@ export function PostSpinActions(props: Props) {
 		);
 	};
 
+	const rateNowButton = (
+		<button
+			type="button"
+			className="btn btn-secondary"
+			onClick={() => setStep('rating')}
+			disabled={busy}
+			title="Rate this activity now"
+		>
+			Rate it now
+		</button>
+	);
+
+	const rateLaterButton = (
+		<button
+			type="button"
+			className="btn btn-secondary"
+			onClick={rateLater}
+			disabled={busy}
+			title="Rate it later from the How was it? list"
+		>
+			Rate it later
+		</button>
+	);
+
 	return (
 		<div className="post-spin">
 			<div className="post-spin-result">
-				<span className="post-spin-label">Landed on</span>
 				{editing ? (
 					<input
 						ref={inputRef}
@@ -213,38 +240,33 @@ export function PostSpinActions(props: Props) {
 					<div className="post-spin-feedback">
 						{RATING_FEEDBACK_ACTIONS_BEST_TO_WORST.map(renderFeedbackButton)}
 					</div>
-					<button
-						type="button"
-						className="btn btn-secondary post-spin-rate-later"
-						onClick={rateLater}
-						disabled={busy}
-						title="Rate it later from the How was it? list"
-					>
-						I'll rate it later
-					</button>
 				</>
 			)}
 			{isWaitingToRate && (
 				<div className="post-spin-decision">
-					<button
-						type="button"
-						className="btn btn-primary btn-large"
-						onClick={onSpinAgain}
-						disabled={busy || !canSpinAgain}
-						title={canSpinAgain ? `Get another activity (${HOTKEYS.SPIN_WHEEL.label})` : undefined}
-					>
-						Spin the wheel
-						{canSpinAgain && <KeyboardHint label={HOTKEYS.SPIN_WHEEL.label} />}
-					</button>
-					<button
-						type="button"
-						className="btn btn-secondary btn-large"
-						onClick={() => setStep('rating')}
-						disabled={busy}
-						title="Rate this activity now"
-					>
-						I'll rate it now
-					</button>
+					{canSpinAgain && (
+						<button
+							type="button"
+							className="btn btn-primary btn-large"
+							onClick={onSpinAgain}
+							disabled={busy}
+							title={`Get another activity (${HOTKEYS.SPIN_WHEEL.label})`}
+						>
+							Spin the wheel
+							<KeyboardHint label={HOTKEYS.SPIN_WHEEL.label} />
+						</button>
+					)}
+					{!canSpinAgain && rateNowButton}
+					{!canSpinAgain && (
+						<button
+							type="button"
+							className="btn btn-large post-spin-reset-wheel"
+							onClick={onResetSession}
+							disabled={busy}
+						>
+							Reset wheel
+						</button>
+					)}
 				</div>
 			)}
 			{isDeciding && (
@@ -259,24 +281,30 @@ export function PostSpinActions(props: Props) {
 						Go with this
 						<KeyboardHint label={HOTKEYS.GO_WITH_THIS.label} />
 					</button>
-					<button
-						type="button"
-						className="btn btn-secondary btn-large"
-						onClick={onSpinAgain}
-						disabled={busy || !canSpinAgain}
-						title={canSpinAgain ? `Not this one, get another (${HOTKEYS.SPIN_WHEEL.label})` : undefined}
-					>
-						Spin again
-						{canSpinAgain && <KeyboardHint label={HOTKEYS.SPIN_WHEEL.label} />}
-					</button>
+					{canSpinAgain && (
+						<button
+							type="button"
+							className="btn btn-secondary btn-large"
+							onClick={onSpinAgain}
+							disabled={busy}
+							title={`Not this one, get another (${HOTKEYS.SPIN_WHEEL.label})`}
+						>
+							Spin again
+							<KeyboardHint label={HOTKEYS.SPIN_WHEEL.label} />
+						</button>
+					)}
 				</div>
 			)}
 
-			<div className="post-spin-nav">
-				<button type="button" className="btn btn-ghost" onClick={onResetSession} disabled={busy}>
-					Reset wheel
-				</button>
-			</div>
+			{!shouldShowResetWheelAsPrimaryButton && (
+				<div className="post-spin-nav">
+					{isWaitingToRate && rateNowButton}
+					{isRating && rateLaterButton}
+					<button type="button" className="btn btn-ghost" onClick={onResetSession} disabled={busy}>
+						Reset wheel
+					</button>
+				</div>
+			)}
 		</div>
 	);
 }

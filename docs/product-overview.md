@@ -16,7 +16,7 @@ Slices are rendered with the highest probability first starting at the top, size
 
 Once it lands, you answer one question: do you want to do this right now?
 
-- **Go with this** (`Enter`): You'll do it. The rating buttons appear in its place under "How was the activity?" so you can rate it, and once you do the wheel is ready to spin again. "I'll rate it later", below the rating buttons, puts it in your How was it? list instead.
+- **Go with this** (`Enter`): You'll do it. The rating buttons appear in its place under "How was the activity?" so you can rate it, and once you do the wheel is ready to spin again. "Rate it later", next to Reset wheel, puts it in your How was it? list instead.
 - **Spin again** (`Space`): Not this one. Spins from whatever activities are left this session.
 - **Reset wheel**: Makes every excluded activity available again.
 
@@ -131,7 +131,7 @@ While a shared wheel is the active tab, Backup and Restore only offers Export JS
 
 The Settings panel at the bottom of the page holds every persistent preference, in four sections:
 
-- Spinning has Rate later by default. When it is on, clicking Go with this on the landing panel immediately adds the activity to the How was it? list and swaps the rating buttons for Spin the wheel and I'll rate it now. I'll rate it now shows the rating buttons with I'll rate it later, which just goes back to the two buttons. It is off by default. Signed-in users keep it on their account so it follows them across devices, signed-out users keep it in this browser.
+- Spinning has Rate later by default. When it is on, clicking Go with this on the landing panel immediately adds the activity to the How was it? list and swaps the rating buttons for Spin the wheel and Rate it now. Rate it now shows the rating buttons with Rate it later, which just goes back to the two buttons. It is off by default. Signed-in users keep it on their account so it follows them across devices, signed-out users keep it in this browser.
 - Activity Rows has Show tags and Show date added, the same toggles as the icon buttons above the activity list.
 - Backup and Restore, described below.
 - Debug, described below, collapsed by default.

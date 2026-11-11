@@ -16,11 +16,13 @@
 	width: 100%;
 }
 
-.post-spin-label {
-	font-size: 0.8125rem;
-	color: var(--soft-text-color);
-	text-transform: uppercase;
-	letter-spacing: 1px;
+.post-spin-reset-wheel {
+	background: var(--hate-color);
+	color: #fff;
+}
+
+.post-spin-reset-wheel:hover:not(:disabled) {
+	background: var(--strong-hate-color);
 }
 
 .post-spin-name {
@@ -83,6 +85,7 @@
 	font-weight: 600;
 	text-align: center;
 	color: var(--text-color);
+	margin-bottom: -5px;
 }
 
 .post-spin-feedback {
@@ -110,10 +113,6 @@
 	.post-spin-feedback .btn {
 		padding-left: 8px;
 		padding-right: 8px;
-	}
-
-	.post-spin-rate-later {
-		width: 100%;
 	}
 }
 

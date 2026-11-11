@@ -14,29 +14,46 @@ interface WheelProps {
 	/** True between spin click and animation end. */
 	readonly animating: boolean;
 	readonly onComplete: () => void;
+	/** Slice that shrinks away smoothly, then stays removed. */
+	readonly removedActivityID?: string | null;
 	readonly size?: number;
 }
 
-function sliceColor(value: number, minValue: number, maxValue: number): string {
-	if (maxValue <= minValue) return '#0AA6B5';
-	const linear = (value - minValue) / (maxValue - minValue);
-	const curved = Math.pow(linear, 0.55);
-	const hue = Math.round(curved * 145);
-	const saturation = Math.round(68 + curved * 19);
-	const lightness = Math.round(42 - curved * 6);
+const MIDDLE_WEIGHT_LINEAR_POSITION = 0.5;
+
+function getLinearPositionInRange(value: number, minValue: number, maxValue: number): number {
+	if (maxValue <= minValue) return MIDDLE_WEIGHT_LINEAR_POSITION;
+	return (value - minValue) / (maxValue - minValue);
+}
+
+function getColorAtLinearPosition(linearPosition: number): string {
+	const curved = Math.pow(linearPosition, 0.55);
+	const hue = curved * 145;
+	const saturation = 68 + curved * 19;
+	const lightness = 42 - curved * 6;
 	return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
+
+const SLICE_REMOVAL_DURATION_MS = 280;
+
+const easeInOutCubic = (progress: number): number =>
+	progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+const interpolate = ({ from, to, progress }: { from: number; to: number; progress: number }): number =>
+	from + (to - from) * progress;
 
 function drawWheel({
 	canvas,
 	activities,
 	sliceProbabilities,
 	pixelSize,
+	sliceRemoval,
 }: {
 	canvas: HTMLCanvasElement;
 	activities: readonly Activity[];
 	sliceProbabilities: readonly number[];
 	pixelSize: number;
+	sliceRemoval?: { activityID: string; progress: number };
 }): void {
 	const canvasContext = canvas.getContext('2d');
 	if (!canvasContext) return;
@@ -67,27 +84,64 @@ function drawWheel({
 	}
 
 	if (activities.length === 1) {
-		canvasContext.beginPath();
-		canvasContext.arc(centerX, centerY, radius, 0, Math.PI * 2);
-		canvasContext.fillStyle = '#0AA6B5';
-		canvasContext.fill();
+		const remainingFraction = 1 - (sliceRemoval?.progress ?? 0);
+		const fullCircle = Math.PI * 2;
+		if (remainingFraction < 1) {
+			canvasContext.beginPath();
+			canvasContext.arc(centerX, centerY, radius, 0, fullCircle);
+			canvasContext.fillStyle = '#2d3436';
+			canvasContext.fill();
+		}
+		if (remainingFraction > 0) {
+			canvasContext.beginPath();
+			canvasContext.moveTo(centerX, centerY);
+			canvasContext.arc(centerX, centerY, radius, -Math.PI / 2, -Math.PI / 2 + fullCircle * remainingFraction);
+			canvasContext.closePath();
+			canvasContext.fillStyle = getColorAtLinearPosition(MIDDLE_WEIGHT_LINEAR_POSITION);
+			canvasContext.fill();
+		}
+
+		const labelRightEdgeX = centerX + radius - 12;
+		const labelLeftEdgeX = centerX + HUB_RADIUS + 10;
+		const maximumLabelWidth = labelRightEdgeX - labelLeftEdgeX;
+		canvasContext.globalAlpha = remainingFraction;
 		canvasContext.fillStyle = '#ffffff';
-		canvasContext.font = '20px system-ui, -apple-system, sans-serif';
-		canvasContext.textAlign = 'center';
+		canvasContext.textAlign = 'right';
 		canvasContext.textBaseline = 'middle';
-		canvasContext.fillText(truncate(activities[0].name, 30), centerX, centerY);
+		canvasContext.font = '20px system-ui, -apple-system, sans-serif';
+		canvasContext.fillText(
+			truncateToFitWidth({ canvasContext, text: activities[0].name, maximumWidth: maximumLabelWidth }),
+			labelRightEdgeX,
+			centerY,
+		);
+		canvasContext.globalAlpha = 1;
 		drawHub(canvasContext, centerX, centerY);
 		return;
 	}
 
+	const removalProgress = sliceRemoval?.progress ?? 0;
+	const displayedProbabilities = sliceProbabilities.map((probability, index) => {
+		if (activities[index].id === sliceRemoval?.activityID) return probability * (1 - removalProgress);
+		return probability;
+	});
 	const totalProbability =
-		sliceProbabilities.length === activities.length ? sliceProbabilities.reduce((sum, probability) => sum + probability, 0) : 0;
+		sliceProbabilities.length === activities.length ? displayedProbabilities.reduce((sum, probability) => sum + probability, 0) : 0;
 	const arcs: number[] = activities.map((_, index) =>
-		totalProbability > 0 ? (sliceProbabilities[index] / totalProbability) * Math.PI * 2 : (Math.PI * 2) / activities.length,
+		totalProbability > 0 ? (displayedProbabilities[index] / totalProbability) * Math.PI * 2 : (Math.PI * 2) / activities.length,
 	);
 
-	const minProbability = sliceProbabilities.length > 0 ? Math.min(...sliceProbabilities) : 0;
-	const maxProbability = sliceProbabilities.length > 0 ? Math.max(...sliceProbabilities) : 0;
+	const probabilitiesBeforeRemoval = sliceProbabilities;
+	const probabilitiesAfterRemoval = sliceProbabilities.filter((_, index) => activities[index].id !== sliceRemoval?.activityID);
+	const minProbabilityBeforeRemoval = probabilitiesBeforeRemoval.length > 0 ? Math.min(...probabilitiesBeforeRemoval) : 0;
+	const maxProbabilityBeforeRemoval = probabilitiesBeforeRemoval.length > 0 ? Math.max(...probabilitiesBeforeRemoval) : 0;
+	const minProbabilityAfterRemoval = probabilitiesAfterRemoval.length > 0 ? Math.min(...probabilitiesAfterRemoval) : minProbabilityBeforeRemoval;
+	const maxProbabilityAfterRemoval = probabilitiesAfterRemoval.length > 0 ? Math.max(...probabilitiesAfterRemoval) : maxProbabilityBeforeRemoval;
+	const getSliceColor = (probability: number): string => {
+		const linearPositionBeforeRemoval = getLinearPositionInRange(probability, minProbabilityBeforeRemoval, maxProbabilityBeforeRemoval);
+		const linearPositionAfterRemoval = getLinearPositionInRange(probability, minProbabilityAfterRemoval, maxProbabilityAfterRemoval);
+		const linearPosition = interpolate({ from: linearPositionBeforeRemoval, to: linearPositionAfterRemoval, progress: removalProgress });
+		return getColorAtLinearPosition(linearPosition);
+	};
 
 	let angle = -Math.PI / 2;
 	for (let i = 0; i < activities.length; i++) {
@@ -97,7 +151,7 @@ function drawWheel({
 		canvasContext.moveTo(centerX, centerY);
 		canvasContext.arc(centerX, centerY, radius, start, end);
 		canvasContext.closePath();
-		canvasContext.fillStyle = sliceColor(sliceProbabilities[i] ?? 1, minProbability, maxProbability);
+		canvasContext.fillStyle = getSliceColor(sliceProbabilities[i] ?? 1);
 		canvasContext.fill();
 		canvasContext.strokeStyle = 'rgba(45,52,54,0.15)';
 		canvasContext.lineWidth = 1;
@@ -139,9 +193,28 @@ function drawWheel({
 	drawHub(canvasContext, centerX, centerY);
 }
 
+const HUB_RADIUS = 28;
+
+function truncateToFitWidth({
+	canvasContext,
+	text,
+	maximumWidth,
+}: {
+	canvasContext: CanvasRenderingContext2D;
+	text: string;
+	maximumWidth: number;
+}): string {
+	if (canvasContext.measureText(text).width <= maximumWidth) return text;
+	let keptCharacterCount = text.length - 1;
+	while (keptCharacterCount > 1 && canvasContext.measureText(`${text.slice(0, keptCharacterCount)}…`).width > maximumWidth) {
+		keptCharacterCount--;
+	}
+	return `${text.slice(0, keptCharacterCount)}…`;
+}
+
 function drawHub(canvasContext: CanvasRenderingContext2D, centerX: number, centerY: number): void {
 	canvasContext.beginPath();
-	canvasContext.arc(centerX, centerY, 28, 0, Math.PI * 2);
+	canvasContext.arc(centerX, centerY, HUB_RADIUS, 0, Math.PI * 2);
 	canvasContext.fillStyle = '#ffffff';
 	canvasContext.fill();
 	canvasContext.strokeStyle = 'rgba(45,52,54,0.2)';
@@ -157,7 +230,8 @@ function truncate(text: string, maxChars: number): string {
 const easeOutCubic = (progress: number): number => 1 - Math.pow(1 - progress, 3);
 
 function WheelComponent(props: WheelProps) {
-	const { activities, sliceProbabilities, currentRotationDeg, targetRotationDeg, animating, onComplete } = props;
+	const { activities, sliceProbabilities, currentRotationDeg, targetRotationDeg, animating, onComplete, removedActivityID } = props;
+	const animatedRemovalActivityIDRef = useRef<string | null>(null);
 	const wheelSizeWrapRef = useRef<HTMLDivElement>(null);
 	const [measuredSize, setMeasuredSize] = useState(420);
 	const size = props.size ?? measuredSize;
@@ -187,8 +261,46 @@ function WheelComponent(props: WheelProps) {
 	}, []);
 
 	useEffect(() => {
-		if (canvasRef.current) drawWheel({ canvas: canvasRef.current, activities, sliceProbabilities, pixelSize: size });
-	}, [activities, sliceProbabilities, size]);
+		const canvas = canvasRef.current;
+		if (!canvas) return;
+
+		if (!removedActivityID) {
+			animatedRemovalActivityIDRef.current = null;
+			drawWheel({ canvas, activities, sliceProbabilities, pixelSize: size });
+			return;
+		}
+
+		const hasAlreadyAnimatedThisRemoval = animatedRemovalActivityIDRef.current === removedActivityID;
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (hasAlreadyAnimatedThisRemoval || prefersReducedMotion) {
+			animatedRemovalActivityIDRef.current = removedActivityID;
+			drawWheel({
+				canvas,
+				activities,
+				sliceProbabilities,
+				pixelSize: size,
+				sliceRemoval: { activityID: removedActivityID, progress: 1 },
+			});
+			return;
+		}
+
+		const removalStartTime = performance.now();
+		let animationFrameID = 0;
+		const drawRemovalFrame = (now: number): void => {
+			const linearProgress = Math.min(1, (now - removalStartTime) / SLICE_REMOVAL_DURATION_MS);
+			drawWheel({
+				canvas,
+				activities,
+				sliceProbabilities,
+				pixelSize: size,
+				sliceRemoval: { activityID: removedActivityID, progress: easeInOutCubic(linearProgress) },
+			});
+			if (linearProgress < 1) animationFrameID = requestAnimationFrame(drawRemovalFrame);
+			else animatedRemovalActivityIDRef.current = removedActivityID;
+		};
+		animationFrameID = requestAnimationFrame(drawRemovalFrame);
+		return () => cancelAnimationFrame(animationFrameID);
+	}, [activities, sliceProbabilities, size, removedActivityID]);
 
 	useEffect(() => {
 		const rotor = rotorRef.current;
