@@ -127,9 +127,18 @@ Because other people can be spinning, adding, or editing activities on the same 
 
 While a shared wheel is the active tab, Backup and Restore only offers Export JSON. Import, Clear wheel, and Clear all wheels are hidden, since it isn't just your data to overwrite or wipe.
 
+## Settings
+
+The Settings panel at the bottom of the page holds every persistent preference, in four sections:
+
+- Spinning has Rate later by default. When it is on, clicking Go with this on the landing panel immediately adds the activity to the How was it? list and swaps the rating buttons for Spin the wheel and I'll rate it now. I'll rate it now shows the rating buttons with I'll rate it later, which just goes back to the two buttons. It is off by default. Signed-in users keep it on their account so it follows them across devices, signed-out users keep it in this browser.
+- Activity Rows has Show tags and Show date added, the same toggles as the icon buttons above the activity list.
+- Backup and Restore, described below.
+- Debug, described below, collapsed by default.
+
 ## Backup and restore
 
-Open the **Backup and Restore** panel at the bottom of the page for:
+The Backup and Restore section of Settings offers:
 
 - **Export JSON**: downloads every wheel, activity, and tag as a single JSON file.
 - **Import JSON**: replaces *all* wheels with the contents of a file you pick, after a confirmation, since this is destructive.
@@ -140,9 +149,9 @@ This is the same escape hatch whether you're signed in or not: it always operate
 
 ## Debug mode
 
-Open the **Debug** disclosure to control what is shown and how spins run.
+Open the **Debug** section of Settings to control what is shown and how spins run.
 
-There is a separate show/hide checkbox for each internal value, and ticking one adds that value as a pill on every activity row. The available value pills are actual current weight, estimated stable weight, actual current probability, estimated stable probability, preference score, preference score confidence, decayed preference score confidence, and preference score standard deviation. The actual current values are the random ones an activity gets for one exact spin, so their pills change every spin, while the estimated stable values are steady averages across many spins. Everything the user normally sees, including the wheel slice sizes, uses the stable values so nothing shifts under them from spin to spin.
+There is a separate show/hide switch for each internal value, and ticking one adds that value as a pill on every activity row. The available value pills are actual current weight, estimated stable weight, actual current probability, estimated stable probability, preference score, preference score confidence, decayed preference score confidence, and preference score standard deviation. The actual current values are the random ones an activity gets for one exact spin, so their pills change every spin, while the estimated stable values are steady averages across many spins. Everything the user normally sees, including the wheel slice sizes, uses the stable values so nothing shifts under them from spin to spin.
 
 The rest of the panel:
 
@@ -180,7 +189,6 @@ The app is designed to work well on anything from a small phone to an ultrawide 
 5. How was it? list, when you have chosen activities waiting.
 6. Tag filter bar.
 7. Activities panel: add-activity field, search/sort/compact controls, the list itself.
-8. Debug panel (collapsed by default).
-9. Backup and Restore (collapsed by default).
+8. Settings panel: Spinning, Activity Rows, Backup and Restore, and Debug (collapsed by default).
 
 Styling is plain CSS, no framework, with theme variables in `src/index.css`, full dark-mode support via `prefers-color-scheme`, and each component's styling co-located in its own `.css` file next to it in `src/components/`.

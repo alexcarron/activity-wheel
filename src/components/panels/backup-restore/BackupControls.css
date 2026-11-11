@@ -1,24 +1,7 @@
 .backup {
-	background: var(--elevated-background-color);
-	border: none;
-	border-radius: var(--radius);
-	padding: 8px 14px;
-}
-
-.backup-summary {
-	cursor: pointer;
-	font-weight: 500;
-	font-size: 0.875rem;
-	color: var(--soft-text-color);
-	padding: 6px 0;
-	user-select: none;
-}
-
-.backup-body {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
-	padding: 8px 0 12px;
 }
 
 .backup-help {
@@ -35,6 +18,9 @@
 
 .backup-status {
 	margin: 0;
+	padding: 8px 10px;
+	border-radius: var(--radius-small);
+	background: var(--background-color);
 	font-size: 0.8125rem;
 	color: var(--soft-text-color);
 }
@@ -44,6 +30,7 @@
 		width: 100%;
 	}
 	.backup-actions .btn {
-		flex: 1;
+		flex: 1 1 0;
+		min-width: max-content;
 	}
 }

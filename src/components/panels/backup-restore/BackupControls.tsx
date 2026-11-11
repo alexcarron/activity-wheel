@@ -1,5 +1,5 @@
 /**
- * JSON backup / restore.
+ * JSON backup / restore controls for the Settings panel.
  *
  * - Export downloads a `.json` file with every wheel, activity, and tag.
  * - Import accepts a file and replaces ALL wheels (with a warning).
@@ -94,49 +94,44 @@ export function BackupControls({ exportJson, importJson, clearWheel, clearAllWhe
 	}, [clearAllWheels]);
 
 	return (
-		<details className="backup">
-			<summary className="backup-summary">Backup and Restore</summary>
-			<div className="backup-body">
-				<p className="backup-help">
-					{readOnly ? (
-						"This is a shared wheel, so you can export it to JSON, but you can't import, wipe, or overwrite it."
-					) : (
-						<>
-							Export all of your wheels to a JSON file, or import a JSON file that replaces all wheels with its contents.
-						</>
-					)}
-				</p>
-				<div className="backup-actions">
-					<button type="button" className="btn btn-secondary" onClick={() => void onExport()}>
-						Export JSON
-					</button>
-					{!readOnly && (
-						<>
-							<button
-								type="button"
-								className="btn btn-secondary"
-								onClick={() => fileRef.current?.click()}
-							>
-								Import JSON
-							</button>
-							<input
-								ref={fileRef}
-								type="file"
-								accept="application/json"
-								className="visually-hidden"
-								onChange={(event) => void onImport(event)}
-							/>
-							<button type="button" className="btn btn-danger" onClick={() => void onClearWheel()}>
-								Clear wheel
-							</button>
-							<button type="button" className="btn btn-danger" onClick={() => void onClearAllWheels()}>
-								Clear all wheels
-							</button>
-						</>
-					)}
-				</div>
-				{status && <p className="backup-status">{status}</p>}
+		<div className="backup">
+			<p className="backup-help">
+				{readOnly ? (
+					"This is a shared wheel, so you can export it to JSON, but you can't import, wipe, or overwrite it."
+				) : (
+					'Export all of your wheels to a JSON file, or import a JSON file that replaces all wheels with its contents.'
+				)}
+			</p>
+			<div className="backup-actions">
+				<button type="button" className="btn btn-secondary" onClick={() => void onExport()}>
+					Export JSON
+				</button>
+				{!readOnly && (
+					<>
+						<button
+							type="button"
+							className="btn btn-secondary"
+							onClick={() => fileRef.current?.click()}
+						>
+							Import JSON
+						</button>
+						<input
+							ref={fileRef}
+							type="file"
+							accept="application/json"
+							className="visually-hidden"
+							onChange={(event) => void onImport(event)}
+						/>
+						<button type="button" className="btn btn-danger" onClick={() => void onClearWheel()}>
+							Clear wheel
+						</button>
+						<button type="button" className="btn btn-danger" onClick={() => void onClearAllWheels()}>
+							Clear all wheels
+						</button>
+					</>
+				)}
 			</div>
-		</details>
+			{status && <p className="backup-status" role="status">{status}</p>}
+		</div>
 	);
 }

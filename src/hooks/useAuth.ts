@@ -1,7 +1,6 @@
 /**
- * `useAuth`. Owns the Supabase session and the current user's profile.
- * Restores any existing session on mount and subscribes to live auth changes
- * (sign-in, sign-out, token refresh) so the rest of the app can gate on `user`.
+ * Owns the Supabase session and the current user's profile.
+ * Restores any existing session on mount and subscribes to live auth changes so the rest of the app can gate on `user`.
  * `user` excludes anonymous sessions, treating them as signed-out.
  */
 
@@ -14,6 +13,7 @@ import {
 	signInWithGoogle,
 	signOut as svcSignOut,
 	updateDisplayName as svcUpdateDisplayName,
+	updateShouldRateLaterByDefault as svcUpdateShouldRateLaterByDefault,
 	resolveDisplayName,
 	type Profile,
 } from '../services/auth-service';
@@ -31,6 +31,7 @@ export interface UseAuthApi {
 	signInWithGoogle(): Promise<void>;
 	signOut(): Promise<void>;
 	updateDisplayName(name: string): Promise<void>;
+	updateShouldRateLaterByDefault(shouldRateLaterByDefault: boolean): Promise<void>;
 }
 
 export function useAuth(): UseAuthApi {
@@ -81,6 +82,15 @@ export function useAuth(): UseAuthApi {
 		[user],
 	);
 
+	const updateShouldRateLaterByDefault = useCallback(
+		async (shouldRateLaterByDefault: boolean): Promise<void> => {
+			if (!user) throw new Error('Cannot update settings while signed out');
+			const nextProfile = await svcUpdateShouldRateLaterByDefault(user.id, shouldRateLaterByDefault);
+			if (mounted.current) setProfile(nextProfile);
+		},
+		[user],
+	);
+
 	const signOut = useCallback(async (): Promise<void> => {
 		await svcSignOut();
 		if (mounted.current) {
@@ -95,7 +105,16 @@ export function useAuth(): UseAuthApi {
 	);
 
 	return useMemo<UseAuthApi>(
-		() => ({ user, profile, displayName, loading, signInWithGoogle, signOut, updateDisplayName }),
-		[user, profile, displayName, loading, signOut, updateDisplayName],
+		() => ({
+			user,
+			profile,
+			displayName,
+			loading,
+			signInWithGoogle,
+			signOut,
+			updateDisplayName,
+			updateShouldRateLaterByDefault,
+		}),
+		[user, profile, displayName, loading, signOut, updateDisplayName, updateShouldRateLaterByDefault],
 	);
 }

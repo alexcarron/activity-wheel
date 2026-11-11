@@ -1,53 +1,37 @@
 .debug-panel {
-	background: var(--elevated-background-color);
-	border: none;
-	border-radius: var(--radius);
-	padding: 8px 14px;
-}
-
-.debug-panel + .backup,
-.backup + .debug-panel {
-	margin-top: 10px;
-}
-
-.debug-panel-summary {
-	cursor: pointer;
-	font-weight: 500;
-	font-size: 0.875rem;
-	color: var(--soft-text-color);
-	padding: 6px 0;
-	user-select: none;
-}
-
-.debug-panel-body {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
-	padding: 8px 0 12px;
-}
-
-.debug-row {
-	display: flex;
-	align-items: center;
 	gap: 8px;
-	font-size: 0.875rem;
 }
 
-.debug-row-stack {
-	align-items: flex-start;
+.debug-field {
+	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 6px;
+	padding: 8px 10px;
+	background: var(--background-color);
+	border-radius: var(--radius-small);
+}
+
+.debug-field-label {
+	font-size: 0.875rem;
+	font-weight: 500;
 }
 
 .debug-seed {
 	width: 100%;
 	max-width: 280px;
-	padding: 7px 9px;
+	padding: 8px 10px;
 	border-radius: var(--radius-small);
-	border: none;
-	background: var(--background-color);
+	border: 1px solid var(--border-color);
+	background: var(--elevated-background-color);
 	font-family: var(--monospace-font);
 	font-size: 0.8125rem;
+}
+
+.debug-seed:focus-visible {
+	outline: 2px solid var(--accent-color);
+	outline-offset: 1px;
 }
 
 .debug-slider {

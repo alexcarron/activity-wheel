@@ -1,0 +1,74 @@
+.toggle-switch {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 10px;
+	background: var(--background-color);
+	border-radius: var(--radius-small);
+	cursor: pointer;
+}
+
+.toggle-switch.is-disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.toggle-switch-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.toggle-switch-label {
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+.toggle-switch-description {
+	font-size: 0.8125rem;
+	color: var(--soft-text-color);
+}
+
+.toggle-switch-input {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.toggle-switch-track {
+	position: relative;
+	flex-shrink: 0;
+	width: 38px;
+	height: 22px;
+	border-radius: 999px;
+	background: var(--strong-border-color);
+	transition: background 120ms ease;
+}
+
+.toggle-switch-track::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #fff;
+	transition: transform 120ms ease;
+}
+
+.toggle-switch-input:checked + .toggle-switch-track {
+	background: var(--accent-color);
+}
+
+.toggle-switch-input:checked + .toggle-switch-track::after {
+	transform: translateX(16px);
+}
+
+.toggle-switch-input:focus-visible + .toggle-switch-track {
+	outline: 2px solid var(--accent-color);
+	outline-offset: 2px;
+}

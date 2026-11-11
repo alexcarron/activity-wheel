@@ -9,6 +9,7 @@ export const LOCAL_STORAGE_KEYS = {
 	persistedAnonymousSession: 'persistedAnonymousSession',
 	showTags: 'activity-wheel.showTags',
 	showDateAdded: 'activity-wheel.showDateAdded',
+	shouldRateLaterByDefault: 'activity-wheel.shouldRateLaterByDefault',
 } as const;
 
 export function saveStringToLocalStorage(key: string, value: string): void {

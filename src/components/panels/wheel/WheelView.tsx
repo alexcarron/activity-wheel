@@ -26,6 +26,7 @@ interface Props {
 	readonly isWheelPinned: boolean;
 	readonly activityIDToLockedActualWeight: Map<string, number>;
 	readonly shouldSizeWheelByActualCurrentWeights: boolean;
+	readonly shouldRateLaterByDefault: boolean;
 	/** Called right after a spin is started, so a new random actual current weight gets picked for the next round. */
 	onSpun(): void;
 	onToggleWheelPinned(): void;
@@ -46,6 +47,7 @@ export function WheelView({
 	isWheelPinned: wheelPinned,
 	activityIDToLockedActualWeight: lockedActualWeightByActivityID,
 	shouldSizeWheelByActualCurrentWeights: sizeWheelByActualCurrentWeights,
+	shouldRateLaterByDefault,
 	onSpun,
 	onToggleWheelPinned,
 	onClearTagFilter,
@@ -142,6 +144,11 @@ export function WheelView({
 		session.excludeActivity(landedOnActivity.id);
 		wheel.resetWheel();
 	}, [landedOnActivity, onRateLater, session, wheel]);
+
+	const handleChooseToRateLater = useCallback(() => {
+		if (!landedOnActivity) return;
+		onRateLater(landedOnActivity.id);
+	}, [landedOnActivity, onRateLater]);
 
 	const handleSpinAgain = useCallback(() => {
 		if (landedOnActivity)
@@ -270,7 +277,9 @@ export function WheelView({
 					remainingActivityCount={
 						session.remainingActivities.filter((activity) => activity.id !== landedOnActivity.id).length
 					}
+					shouldRateLaterByDefault={shouldRateLaterByDefault}
 					onRateLater={handleRateLater}
+					onChooseToRateLater={handleChooseToRateLater}
 					onRate={(action) => void handleFeedback(action)}
 					onSpinAgain={handleSpinAgain}
 					onResetSession={handleResetSession}

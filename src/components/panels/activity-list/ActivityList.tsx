@@ -15,7 +15,6 @@ import { getDecayedPreferenceScoreConfidence } from '../../../domain-logic/weigh
 import { useNow } from '../../../hooks/useNow';
 import { ActivityRow, AddTagCombobox } from './ActivityRow';
 import { DEBUG_VALUE_PILL_KEYS, type DebugValuePillKey, type DebugValuePillRange } from '../../reusable/debug-value-pills';
-import { LOCAL_STORAGE_KEYS, loadJSONFromLocalStorage, saveJSONToLocalStorage } from '../../../utils/local-storage';
 import { IconToggleButton } from '../../reusable/IconToggleButton';
 import { SortDirectionIcon } from '../../svg-icons/SortDirectionIcon';
 import { TagIcon } from '../../svg-icons/TagIcon';
@@ -29,6 +28,10 @@ interface ActivityListProps {
 	readonly debugValuePillKeyToIsVisible: Record<DebugValuePillKey, boolean>;
 	readonly spreadFactor: number;
 	readonly allTagMetadata: readonly TagMetadata[];
+	readonly isShowingTags: boolean;
+	readonly isShowingDateAdded: boolean;
+	setIsShowingTags(isShowingTags: boolean): void;
+	setIsShowingDateAdded(isShowingDateAdded: boolean): void;
 	/** The locked-in actual current weight for each activity, held steady until the wheel is spun, feedback is given, or an activity is added/removed. */
 	readonly lockedActualWeightByActivityID: Map<string, number>;
 	/** The locked-in actual current probability for each activity, derived from the same weight above. */
@@ -64,6 +67,10 @@ export function ActivityList(props: ActivityListProps) {
 		debugValuePillKeyToIsVisible,
 		spreadFactor,
 		allTagMetadata,
+		isShowingTags,
+		isShowingDateAdded,
+		setIsShowingTags,
+		setIsShowingDateAdded,
 		lockedActualWeightByActivityID,
 		lockedActualProbabilityByActivityID,
 		onRename,
@@ -84,21 +91,6 @@ export function ActivityList(props: ActivityListProps) {
 	const [sortKey, setSortKey] = useState<SortKey>('createdAt');
 	const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 	const [compactMode, setCompactMode] = useState(false);
-	const [isShowingTags, setIsShowingTags] = useState(() =>
-		loadJSONFromLocalStorage(LOCAL_STORAGE_KEYS.showTags, true),
-	);
-	const [isShowingDateAdded, setIsShowingDateAdded] = useState(() =>
-		loadJSONFromLocalStorage(LOCAL_STORAGE_KEYS.showDateAdded, true),
-	);
-
-	useEffect(() => {
-		saveJSONToLocalStorage(LOCAL_STORAGE_KEYS.showTags, isShowingTags);
-	}, [isShowingTags]);
-
-	useEffect(() => {
-		saveJSONToLocalStorage(LOCAL_STORAGE_KEYS.showDateAdded, isShowingDateAdded);
-	}, [isShowingDateAdded]);
-
 	const [selectedIDs, setSelectedIDs] = useState<Set<string>>(new Set());
 	const isDragging = useRef(false);
 	const dragMode = useRef<'select' | 'deselect'>('select');
@@ -317,14 +309,14 @@ export function ActivityList(props: ActivityListProps) {
 							<IconToggleButton
 								isActive={!isShowingTags}
 								title={isShowingTags ? 'Hide tags on activities' : 'Show tags on activities'}
-								onClick={() => setIsShowingTags((wasShowingTags) => !wasShowingTags)}
+								onClick={() => setIsShowingTags(!isShowingTags)}
 							>
 								<TagIcon isCrossedOut={!isShowingTags} />
 							</IconToggleButton>
 							<IconToggleButton
 								isActive={!isShowingDateAdded}
 								title={isShowingDateAdded ? 'Hide date added on activities' : 'Show date added on activities'}
-								onClick={() => setIsShowingDateAdded((wasShowingDateAdded) => !wasShowingDateAdded)}
+								onClick={() => setIsShowingDateAdded(!isShowingDateAdded)}
 							>
 								<CalendarIcon isCrossedOut={!isShowingDateAdded} />
 							</IconToggleButton>

@@ -25,8 +25,9 @@ import { WheelView } from './components/panels/wheel/WheelView';
 import { HowWasItList } from './components/panels/how-was-it/HowWasItList';
 import { ActivityList } from './components/panels/activity-list/ActivityList';
 import { AddActivity } from './components/panels/activity-list/AddActivity';
-import { DebugPanel } from './components/panels/debug/DebugPanel';
-import { BackupControls } from './components/panels/backup-restore/BackupControls';
+import { SettingsPanel } from './components/panels/settings/SettingsPanel';
+import { useRateLaterByDefault } from './hooks/useRateLaterByDefault';
+import { useActivityDisplayPreferences } from './hooks/useActivityDisplayPreferences';
 import { TagFilterBar } from './components/panels/tag-filter/TagFilterBar';
 import { SpinCountProvider } from './context/SpinCountContext';
 import * as localTagService from './services/tag-service';
@@ -115,6 +116,8 @@ function App() {
 		activities: activityState.activities,
 	});
 	const debug = useDebug();
+	const rateLaterByDefault = useRateLaterByDefault({ auth, onSaveFailed: showToast });
+	const activityDisplayPreferences = useActivityDisplayPreferences();
 	const tagFilter = useTagFilter(combinedWheelID, userID, activeSharedWheelID);
 	const lockedActualWeights = useLockedActualWeights({ activities: activityState.activities, spreadFactor: debug.spreadFactor });
 	const [wheelPinned, setWheelPinned] = useState(false);
@@ -355,6 +358,7 @@ function App() {
 								onSpun={lockedActualWeights.reroll}
 								onToggleWheelPinned={() => setWheelPinned((wasPinned) => !wasPinned)}
 								onClearTagFilter={tagFilter.clearFilter}
+								shouldRateLaterByDefault={rateLaterByDefault.shouldRateLaterByDefault}
 								onFeedback={handleRate}
 								onRateLater={handleRateLater}
 								onRename={activityState.rename}
@@ -405,6 +409,10 @@ function App() {
 								debugValuePillKeyToIsVisible={debug.debugValuePillKeyToIsVisible}
 								spreadFactor={debug.spreadFactor}
 								allTagMetadata={tagFilter.tagMetadata}
+								isShowingTags={activityDisplayPreferences.isShowingTags}
+								isShowingDateAdded={activityDisplayPreferences.isShowingDateAdded}
+								setIsShowingTags={activityDisplayPreferences.setIsShowingTags}
+								setIsShowingDateAdded={activityDisplayPreferences.setIsShowingDateAdded}
 								lockedActualWeightByActivityID={lockedActualWeights.lockedActualWeightByActivityID}
 								lockedActualProbabilityByActivityID={lockedActualWeights.lockedActualProbabilityByActivityID}
 								onRename={activityState.rename}
@@ -422,39 +430,38 @@ function App() {
 							/>
 						</section>
 
-						<section className="app-panel app-panel-tight">
-							<DebugPanel debug={debug} />
-							<BackupControls
-								readOnly={!!activeSharedWheelID}
-								exportJson={
-									activeSharedWheelID
-										? () => exportSharedWheelBackup(activeSharedWheelID)
-										: wheelService.exportFullBackup
-								}
-								importJson={async (json) => {
+						<SettingsPanel
+							rateLaterByDefault={rateLaterByDefault}
+							activityDisplayPreferences={activityDisplayPreferences}
+							debug={debug}
+							backupControlsProps={{
+								readOnly: !!activeSharedWheelID,
+								exportJson: activeSharedWheelID
+									? () => exportSharedWheelBackup(activeSharedWheelID)
+									: wheelService.exportFullBackup,
+								importJson: async (json) => {
 									const firstWheelID = await wheelService.importFullBackup(json);
 									await wheels.reloadWheels();
 									wheels.switchWheel(firstWheelID);
-									// If the active wheel ID didn't change, force-reload activities + tags.
 									if (firstWheelID === wheels.activeWheelID) {
 										await activityState.reload();
 										tagFilter.clearFilter();
 										await tagFilter.reloadMetadata();
 									}
-								}}
-								clearWheel={async () => {
+								},
+								clearWheel: async () => {
 									await activityState.clearEverything();
 									await tagService.clearWheelTagMetadata(wheels.activeWheelID);
 									tagFilter.clearFilter();
 									await tagFilter.reloadMetadata();
-								}}
-								clearAllWheels={async () => {
+								},
+								clearAllWheels: async () => {
 									const newWheel = await wheelService.resetToBlankWheel();
 									await wheels.reloadWheels();
 									wheels.switchWheel(newWheel.id);
-								}}
-							/>
-						</section>
+								},
+							}}
+						/>
 
 						<footer className="app-footer">
 							<p>

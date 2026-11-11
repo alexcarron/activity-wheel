@@ -66,7 +66,9 @@ interface Props {
 	readonly landedOnActivity: Activity;
 	readonly remainingActivityCount: number;
 	onRate(action: RatingFeedbackAction): void;
+	readonly shouldRateLaterByDefault: boolean;
 	onRateLater(): void;
+	onChooseToRateLater(): void;
 	onSpinAgain(): void;
 	onResetSession(): void;
 	/** Disabled while a write is in flight, to avoid double-clicks. */
@@ -80,14 +82,20 @@ export function PostSpinActions(props: Props) {
 		landedOnActivity,
 		remainingActivityCount,
 		onRate,
+		shouldRateLaterByDefault,
 		onRateLater,
+		onChooseToRateLater,
 		onSpinAgain,
 		onResetSession,
 		busy,
 		onRename,
 	} = props;
 	const canSpinAgain = remainingActivityCount > 0;
-	const [hasGoneWithThis, setHasGoneWithThis] = useState(false);
+	const [step, setStep] = useState<'deciding' | 'rating' | 'waitingToRate'>('deciding');
+	const [wasChosenAutomatically, setWasChosenAutomatically] = useState(false);
+	const isDeciding = step === 'deciding';
+	const isRating = step === 'rating';
+	const isWaitingToRate = step === 'waitingToRate';
 
 	const [editing, setEditing] = useState(false);
 	// draft is only populated when entering edit mode. The displayed name when not editing always comes from landedOnActivity.name directly (the live prop).
@@ -120,16 +128,31 @@ export function PostSpinActions(props: Props) {
 	}, [editing]);
 
 	const canUseHotkeys = !busy && !editing;
-	const canUseRatingHotkeys = canUseHotkeys && hasGoneWithThis;
-	const goWithThis = useCallback(() => setHasGoneWithThis(true), []);
+	const canUseRatingHotkeys = canUseHotkeys && isRating;
+	const goWithThis = useCallback(() => {
+		if (shouldRateLaterByDefault) {
+			onChooseToRateLater();
+			setWasChosenAutomatically(true);
+			setStep('waitingToRate');
+			return;
+		}
+		setStep('rating');
+	}, [shouldRateLaterByDefault, onChooseToRateLater]);
+	const rateLater = useCallback(() => {
+		if (wasChosenAutomatically) {
+			setStep('waitingToRate');
+			return;
+		}
+		onRateLater();
+	}, [wasChosenAutomatically, onRateLater]);
 	useHotkey(HOTKEYS.LOVE_IT.code, () => onRate('love'), canUseRatingHotkeys);
 	useHotkey(HOTKEYS.LIKE_IT.code, () => onRate('like'), canUseRatingHotkeys);
 	useHotkey(HOTKEYS.NEUTRAL.code, () => onRate('neutral'), canUseRatingHotkeys);
 	useHotkey(HOTKEYS.DISLIKE_IT.code, () => onRate('dislike'), canUseRatingHotkeys);
 	useHotkey(HOTKEYS.HATE_IT.code, () => onRate('hate'), canUseRatingHotkeys);
 
-	useHotkey(HOTKEYS.GO_WITH_THIS.code, goWithThis, canUseHotkeys && !hasGoneWithThis);
-	useHotkey(HOTKEYS.SPIN_WHEEL.code, onSpinAgain, canUseHotkeys && canSpinAgain && !hasGoneWithThis);
+	useHotkey(HOTKEYS.GO_WITH_THIS.code, goWithThis, canUseHotkeys && isDeciding);
+	useHotkey(HOTKEYS.SPIN_WHEEL.code, onSpinAgain, canUseHotkeys && canSpinAgain && !isRating);
 
 	const renderFeedbackButton = (action: RatingFeedbackAction): ReactNode => {
 		const config = FEEDBACK_BUTTON_CONFIGS[action];
@@ -184,7 +207,7 @@ export function PostSpinActions(props: Props) {
 					</span>
 				)}
 			</div>
-			{hasGoneWithThis ? (
+			{isRating && (
 				<>
 					<span className="post-spin-feedback-question">How was the activity?</span>
 					<div className="post-spin-feedback">
@@ -193,14 +216,38 @@ export function PostSpinActions(props: Props) {
 					<button
 						type="button"
 						className="btn btn-secondary post-spin-rate-later"
-						onClick={onRateLater}
+						onClick={rateLater}
 						disabled={busy}
 						title="Rate it later from the How was it? list"
 					>
 						I'll rate it later
 					</button>
 				</>
-			) : (
+			)}
+			{isWaitingToRate && (
+				<div className="post-spin-decision">
+					<button
+						type="button"
+						className="btn btn-primary btn-large"
+						onClick={onSpinAgain}
+						disabled={busy || !canSpinAgain}
+						title={canSpinAgain ? `Get another activity (${HOTKEYS.SPIN_WHEEL.label})` : undefined}
+					>
+						Spin the wheel
+						{canSpinAgain && <KeyboardHint label={HOTKEYS.SPIN_WHEEL.label} />}
+					</button>
+					<button
+						type="button"
+						className="btn btn-secondary btn-large"
+						onClick={() => setStep('rating')}
+						disabled={busy}
+						title="Rate this activity now"
+					>
+						I'll rate it now
+					</button>
+				</div>
+			)}
+			{isDeciding && (
 				<div className="post-spin-decision">
 					<button
 						type="button"
