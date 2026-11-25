@@ -13,7 +13,6 @@ import {
 	signInWithGoogle,
 	signOut as svcSignOut,
 	updateDisplayName as svcUpdateDisplayName,
-	updateShouldRateLaterByDefault as svcUpdateShouldRateLaterByDefault,
 	resolveDisplayName,
 	type Profile,
 } from '../services/auth-service';
@@ -31,7 +30,6 @@ export interface UseAuthApi {
 	signInWithGoogle(): Promise<void>;
 	signOut(): Promise<void>;
 	updateDisplayName(name: string): Promise<void>;
-	updateShouldRateLaterByDefault(shouldRateLaterByDefault: boolean): Promise<void>;
 }
 
 export function useAuth(): UseAuthApi {
@@ -82,15 +80,6 @@ export function useAuth(): UseAuthApi {
 		[user],
 	);
 
-	const updateShouldRateLaterByDefault = useCallback(
-		async (shouldRateLaterByDefault: boolean): Promise<void> => {
-			if (!user) throw new Error('Cannot update settings while signed out');
-			const nextProfile = await svcUpdateShouldRateLaterByDefault(user.id, shouldRateLaterByDefault);
-			if (mounted.current) setProfile(nextProfile);
-		},
-		[user],
-	);
-
 	const signOut = useCallback(async (): Promise<void> => {
 		await svcSignOut();
 		if (mounted.current) {
@@ -113,8 +102,7 @@ export function useAuth(): UseAuthApi {
 			signInWithGoogle,
 			signOut,
 			updateDisplayName,
-			updateShouldRateLaterByDefault,
 		}),
-		[user, profile, displayName, loading, signOut, updateDisplayName, updateShouldRateLaterByDefault],
+		[user, profile, displayName, loading, signOut, updateDisplayName],
 	);
 }

@@ -5,24 +5,25 @@
 
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, requireSupabase } from './supabase-client';
+import { readStoredSettings, type Settings } from '../domain-logic/settings-logic';
 
 export interface Profile {
 	id: string;
 	displayName: string | null;
-	shouldRateLaterByDefault: boolean;
+	settings: Partial<Settings>;
 }
 
-const PROFILE_COLUMNS = 'id, display_name, should_rate_later_by_default';
+const PROFILE_COLUMNS = 'id, display_name, settings';
 
 function toProfile(row: {
 	id: string;
 	display_name: string | null;
-	should_rate_later_by_default: boolean;
+	settings: unknown;
 }): Profile {
 	return {
 		id: row.id,
 		displayName: row.display_name,
-		shouldRateLaterByDefault: row.should_rate_later_by_default,
+		settings: readStoredSettings(row.settings),
 	};
 }
 
@@ -67,15 +68,14 @@ export async function fetchProfile(userID: string): Promise<Profile> {
 	return toProfile(data);
 }
 
-export async function updateShouldRateLaterByDefault(userID: string, shouldRateLaterByDefault: boolean): Promise<Profile> {
-	const { data, error } = await requireSupabase()
+export async function saveSettings(userID: string, settings: Settings): Promise<void> {
+	const { error } = await requireSupabase()
 		.from('profiles')
-		.update({ should_rate_later_by_default: shouldRateLaterByDefault })
+		.update({ settings })
 		.eq('id', userID)
-		.select(PROFILE_COLUMNS)
+		.select('id')
 		.single();
 	if (error) throw error;
-	return toProfile(data);
 }
 
 export async function updateDisplayName(userID: string, displayName: string): Promise<Profile> {

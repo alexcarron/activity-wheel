@@ -129,12 +129,14 @@ While a shared wheel is the active tab, Backup and Restore only offers Export JS
 
 ## Settings
 
-The Settings panel at the bottom of the page holds every persistent preference, in four sections:
+The Settings panel at the bottom of the page holds every setting, in four sections:
 
-- Spinning has Rate later by default. When it is on, clicking Go with this on the landing panel immediately adds the activity to the How was it? list and swaps the rating buttons for Spin the wheel and Rate it now. Rate it now shows the rating buttons with Rate it later, which just goes back to the two buttons. It is off by default. Signed-in users keep it on their account so it follows them across devices, signed-out users keep it in this browser.
+- Spinning has Rate later by default. When it is on, clicking Go with this on the landing panel immediately adds the activity to the How was it? list and swaps the rating buttons for Spin the wheel and Rate it now. Rate it now shows the rating buttons with Rate it later, which just goes back to the two buttons. It is off by default.
 - Activity Rows has Show tags and Show date added, the same toggles as the icon buttons above the activity list.
 - Backup and Restore, described below.
 - Debug, described below, collapsed by default.
+
+Your settings are Rate later by default, Show tags, Show date added, and everything in Debug. This browser always remembers them, even after you sign out. When you're signed in they're also saved to your account, so they follow you across devices. Changes from another device show up the next time the app reloads your profile, such as on a page reload. If your account has nothing saved for a setting yet, it takes the value from the browser you're using. If saving to your account fails, you see a message, and the account's older value comes back the next time your profile loads.
 
 ## Backup and restore
 
@@ -159,7 +161,7 @@ The rest of the panel:
 - **Weight spread**: a slider that exaggerates or compresses the *displayed* differences between activities' weights, for previewing how a lopsided set of activities would feel, without touching anything actually stored.
 - **Allow extreme weight spread**: unlocks a much wider range on that slider for stress-testing very unbalanced sets of activities.
 
-All of these persist to `localStorage`, so they survive a page reload.
+These are all settings, so they're remembered the same way as the rest of the Settings panel.
 
 ## Edge cases worth knowing about
 

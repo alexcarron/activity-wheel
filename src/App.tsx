@@ -26,8 +26,7 @@ import { HowWasItList } from './components/panels/how-was-it/HowWasItList';
 import { ActivityList } from './components/panels/activity-list/ActivityList';
 import { AddActivity } from './components/panels/activity-list/AddActivity';
 import { SettingsPanel } from './components/panels/settings/SettingsPanel';
-import { useRateLaterByDefault } from './hooks/useRateLaterByDefault';
-import { useActivityDisplayPreferences } from './hooks/useActivityDisplayPreferences';
+import { useSettings } from './hooks/useSettings';
 import { TagFilterBar } from './components/panels/tag-filter/TagFilterBar';
 import { SpinCountProvider } from './context/SpinCountContext';
 import * as localTagService from './services/tag-service';
@@ -115,9 +114,9 @@ function App() {
 		sharedWheelID: activeSharedWheelID,
 		activities: activityState.activities,
 	});
-	const debug = useDebug();
-	const rateLaterByDefault = useRateLaterByDefault({ auth, onSaveFailed: showToast });
-	const activityDisplayPreferences = useActivityDisplayPreferences();
+	const settingsState = useSettings({ auth, onSaveFailed: showToast });
+	const { settings, changeSettings } = settingsState;
+	const debug = useDebug(settingsState);
 	const tagFilter = useTagFilter(combinedWheelID, userID, activeSharedWheelID);
 	const lockedActualWeights = useLockedActualWeights({ activities: activityState.activities, spreadFactor: debug.spreadFactor });
 	const [wheelPinned, setWheelPinned] = useState(false);
@@ -358,7 +357,7 @@ function App() {
 								onSpun={lockedActualWeights.reroll}
 								onToggleWheelPinned={() => setWheelPinned((wasPinned) => !wasPinned)}
 								onClearTagFilter={tagFilter.clearFilter}
-								shouldRateLaterByDefault={rateLaterByDefault.shouldRateLaterByDefault}
+								shouldRateLaterByDefault={settings.shouldRateLaterByDefault}
 								onFeedback={handleRate}
 								onRateLater={handleRateLater}
 								onRename={activityState.rename}
@@ -409,10 +408,10 @@ function App() {
 								debugValuePillKeyToIsVisible={debug.debugValuePillKeyToIsVisible}
 								spreadFactor={debug.spreadFactor}
 								allTagMetadata={tagFilter.tagMetadata}
-								isShowingTags={activityDisplayPreferences.isShowingTags}
-								isShowingDateAdded={activityDisplayPreferences.isShowingDateAdded}
-								setIsShowingTags={activityDisplayPreferences.setIsShowingTags}
-								setIsShowingDateAdded={activityDisplayPreferences.setIsShowingDateAdded}
+								isShowingTags={settings.isShowingTags}
+								isShowingDateAdded={settings.isShowingDateAdded}
+								setIsShowingTags={(isShowingTags) => changeSettings({ isShowingTags })}
+								setIsShowingDateAdded={(isShowingDateAdded) => changeSettings({ isShowingDateAdded })}
 								lockedActualWeightByActivityID={lockedActualWeights.lockedActualWeightByActivityID}
 								lockedActualProbabilityByActivityID={lockedActualWeights.lockedActualProbabilityByActivityID}
 								onRename={activityState.rename}
@@ -431,8 +430,8 @@ function App() {
 						</section>
 
 						<SettingsPanel
-							rateLaterByDefault={rateLaterByDefault}
-							activityDisplayPreferences={activityDisplayPreferences}
+							settings={settings}
+							changeSettings={changeSettings}
 							debug={debug}
 							backupControlsProps={{
 								readOnly: !!activeSharedWheelID,

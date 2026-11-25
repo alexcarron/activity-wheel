@@ -93,7 +93,7 @@ Open the **Debug** disclosure to toggle:
 - Weight spread: A slider that exaggerates or compresses the differences between activities' weights for previewing, without touching the stored weights themselves
 - Allow extreme weight spread: Unlocks a much wider range on the weight spread slider, for stress-testing very lopsided pools
 
-All of these persist to `localStorage`, so they survive a page reload.
+All of these are remembered in your browser, and saved to your account when you're signed in so they follow you across devices.
 
 ## AI Disclosure
 

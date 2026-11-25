@@ -1,6 +1,6 @@
 /**
  * Debug controls for the Settings panel: a toggle for each debug value pill, an optional RNG seed for reproducible spins, and the weight spread controls.
- * Persisted to localStorage so it survives page reloads.
+ * Saved as part of the settings, so it's remembered across sessions and devices.
  */
 
 import type { UseDebugApi } from '../../../hooks/useDebug';

@@ -4,12 +4,13 @@
  */
 
 export const LOCAL_STORAGE_KEYS = {
-	debugState: 'activity-wheel.debug',
+	settings: 'activity-wheel.settings',
+	legacyDebugState: 'activity-wheel.debug',
 	activeWheelID: 'activeWheelId',
 	persistedAnonymousSession: 'persistedAnonymousSession',
-	showTags: 'activity-wheel.showTags',
-	showDateAdded: 'activity-wheel.showDateAdded',
-	shouldRateLaterByDefault: 'activity-wheel.shouldRateLaterByDefault',
+	legacyShowTags: 'activity-wheel.showTags',
+	legacyShowDateAdded: 'activity-wheel.showDateAdded',
+	legacyShouldRateLaterByDefault: 'activity-wheel.shouldRateLaterByDefault',
 } as const;
 
 export function saveStringToLocalStorage(key: string, value: string): void {

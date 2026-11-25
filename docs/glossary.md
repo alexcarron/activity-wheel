@@ -20,6 +20,8 @@ Definitions of the terms this project defines for itself, and the correct termin
 
 ## Core Terminology
 
+**Settings**: Rate later by default, Show tags, Show date added, and the Debug controls. They're remembered across sessions and devices. Other choices, such as compact view, sort order, and the pinned wheel, are not settings.
+
 **Spin**: One turn of the wheel to get a random activity.
 
 **Landed-on activity**: The activity the wheel landed on after a spin. The user has not decided anything about it yet.
