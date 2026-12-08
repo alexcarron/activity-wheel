@@ -1,0 +1,83 @@
+.draining-feedback {
+	display: flex;
+	align-items: stretch;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+.draining-feedback-message {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 10px;
+	background: var(--elevated-background-color);
+	border-radius: var(--radius-small);
+	color: var(--draining-feedback-text-color);
+	font-size: 0.8125rem;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.draining-feedback-message::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: color-mix(in srgb, var(--draining-feedback-color) 22%, var(--elevated-background-color));
+	transform-origin: left;
+	animation: drain-feedback-countdown var(--draining-feedback-duration) linear forwards;
+}
+
+.draining-feedback-message.is-countdown-paused::before {
+	animation-play-state: paused;
+}
+
+@keyframes drain-feedback-countdown {
+	from {
+		transform: scaleX(1);
+	}
+
+	to {
+		transform: scaleX(0);
+	}
+}
+
+.draining-feedback-message.is-love {
+	--draining-feedback-color: var(--love-color);
+	--draining-feedback-text-color: var(--strong-love-color);
+}
+
+.draining-feedback-message.is-like {
+	--draining-feedback-color: var(--good-color);
+	--draining-feedback-text-color: var(--strong-good-color);
+}
+
+.draining-feedback-message.is-neutral {
+	--draining-feedback-color: var(--neutral-color);
+	--draining-feedback-text-color: var(--strong-neutral-color);
+}
+
+.draining-feedback-message.is-dislike {
+	--draining-feedback-color: var(--warning-color);
+	--draining-feedback-text-color: var(--strong-warning-color);
+}
+
+.draining-feedback-message.is-hate {
+	--draining-feedback-color: var(--hate-color);
+	--draining-feedback-text-color: var(--strong-hate-color);
+}
+
+.draining-feedback-message.is-dismissal {
+	--draining-feedback-color: var(--muted-text-color);
+	--draining-feedback-text-color: var(--muted-text-color);
+}
+
+@media (pointer: coarse) {
+	.draining-feedback .icon-btn {
+		min-width: 44px;
+		min-height: 44px;
+	}
+}

@@ -58,6 +58,14 @@ export const HOTKEYS = {
 		code: 'Escape',
 		label: 'Esc',
 	},
+	QUICK_ACTIVITY_SEARCH: {
+		code: 'Slash',
+		label: '/',
+	},
+	QUICK_ACTIVITY_SEARCH_WITH_CONTROL: {
+		code: 'KeyF',
+		label: 'Ctrl+F',
+	},
 } as const;
 
 /**

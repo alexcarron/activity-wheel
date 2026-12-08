@@ -3,7 +3,7 @@
 	width: 100%;
 	max-width: 880px;
 	margin: 0 auto;
-	padding: 32px 20px 64px;
+	padding: 32px 20px var(--quick-activity-search-bar-clearance);
 	display: flex;
 	flex-direction: column;
 	gap: var(--app-section-gap);
@@ -58,6 +58,10 @@
 	box-shadow: none;
 	background: transparent;
 	border: none;
+}
+
+.app-panel-one-row {
+	padding: 12px;
 }
 
 .app-panel-title {
@@ -126,13 +130,13 @@
 @media (max-height: 480px) and (orientation: landscape) {
 	.app {
 		--app-section-gap: 16px;
-		padding: 16px 20px 32px;
+		padding: 16px 20px var(--quick-activity-search-bar-clearance);
 	}
 }
 
 @media (max-width: 599px) {
 	.app {
-		padding: 20px 14px 48px;
+		padding: 20px 14px var(--quick-activity-search-bar-clearance);
 	}
 
 	.wheel-header-auth-row {

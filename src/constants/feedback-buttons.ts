@@ -18,6 +18,14 @@ export const FEEDBACK_ACTION_TO_PAST_TENSE_LABEL: Record<RatingFeedbackAction, s
 	hate: 'Hated It!',
 };
 
+export const FEEDBACK_ACTION_TO_PAST_TENSE_VERB: Record<RatingFeedbackAction, string> = {
+	love: 'Loved',
+	like: 'Liked',
+	neutral: 'Felt Meh about',
+	dislike: 'Disliked',
+	hate: 'Hated',
+};
+
 export const FEEDBACK_ACTION_TO_BUTTON_TOOLTIP: Record<RatingFeedbackAction, string> = {
 	love: `${FEEDBACK_ACTION_TO_BUTTON_LABEL.love} (you loved doing this)`,
 	like: `${FEEDBACK_ACTION_TO_BUTTON_LABEL.like} (you enjoyed doing this)`,

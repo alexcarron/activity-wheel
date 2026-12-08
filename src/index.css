@@ -27,6 +27,7 @@
 	--neutral-color: #e0a800;
 	--strong-neutral-color: #c49200;
 
+	--quick-activity-search-bar-clearance: calc(88px + env(safe-area-inset-bottom));
 	--radius: 10px;
 	--radius-small: 6px;
 	--icon-toggle-button-size: calc(0.875rem * 1.45 + 14px);

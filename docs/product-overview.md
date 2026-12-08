@@ -36,11 +36,12 @@ A rating means how much you enjoyed really doing an activity, from best to worst
 
 These are ratings, not increments. Each one pulls the preference score toward that rating, so pressing Like It on an activity you've loved many times actually lowers it a little.
 
-You can rate in three places:
+You can rate in four places:
 
 - **How was it? list**: Appears near the wheel when you've gone with something. Activities wait there until you rate them or remove them with the `×`, with no timers, so a meal and a month-long game both work. It never blocks anything, an activity in it can still come up on the wheel, and going with it again doesn't add a duplicate. Rating an activity anywhere or pressing `×` clears it from the list. Its buttons change to a label in the past tense like "Loved It!", or "Removed", next to an undo button. The label's color drains from right to left as a countdown, then it fades out, and the panel slides away once the list is empty. The countdown pauses while your mouse is over the item.
 - **Landing panel**: The rating buttons and their keys only work after you click Go with this, so a habit press can't rate something you haven't done yet.
-- **Activity list**: Every row has the same rating buttons.
+- **Activity list**: Every row has the same rating buttons. Rating there also shows a short message like "Liked Balatro".
+- **Quick activity search**: The fastest way to rate something you did without spinning for it.
 
 After a rating from any of these places, the activity's row highlights that rating and shows an undo button. Undoing puts everything back the way it was before the rating, including the activity's spot in the How was it? list if the rating cleared it from there. Undo only goes back one rating, so the highlight and the button both disappear afterward. They also disappear when you reload the page, and they're hidden along with the rating buttons on compact rows on small screens. On a shared wheel, everyone who has the page open when a rating comes in sees the highlight and can undo it. A second rating on the same activity within a second of the last one is ignored as an accidental double click.
 
@@ -140,6 +141,16 @@ The Settings panel at the bottom of the page holds every setting, in four sectio
 
 Your settings are Rate later by default, Show tags, Show date added, and everything in Debug. This browser always remembers them, even after you sign out. When you're signed in they're also saved to your account, so they follow you across devices. Changes from another device show up the next time the app reloads your profile, such as on a page reload. If your account has nothing saved for a setting yet, it takes the value from the browser you're using. If saving to your account fails, you see a message, and the account's older value comes back the next time your profile loads.
 
+## Quick activity search
+
+The quick activity search bar stays at the bottom of the screen. It floats over the page, stretching across the screen on phones and sitting at the bottom right on bigger screens. Click or tap it, or press `/` or `Ctrl+F` (`Cmd+F` on a Mac). It fills the screen on phones and opens as a centered box elsewhere. Close it with the `×`, `Esc`, the browser's back button, or by clicking outside the box.
+
+Before you type, it lists your How was it? activities, then everything you've rated, newest first. If there's neither, it lists your activities, newest added first. Typing searches every activity on the current wheel by any part of its name, ignoring the tag filter.
+
+Each quick activity search result has the five rating buttons. After you rate, they're replaced by a label like "Liked It" with an undo button, then come back once the label's color drains. The order stays put until you type again, so nothing moves under your finger.
+
+With a keyboard, press the down arrow (or `Enter`) after typing to focus a result, and use the up and down arrows to move between results. Use the left and right arrows to focus a rating button and press `Enter` to rate, or press `L`, `Y`, `M`, `N`, or `H`. Focus returns to the search input afterward. `Esc` goes from a result back to the input, and again to close.
+
 ## Confirming actions
 
 Deleting an activity, wheel, or tag, importing a backup, clearing wheels, and importing local wheels all ask first in the app's own modal. Press Enter or Delete to confirm, and Escape or click outside the modal to cancel. The app's other keyboard shortcuts do nothing while a modal is open. On phones the modal slides up from the bottom of the screen.
@@ -198,7 +209,10 @@ The app is designed to work well on anything from a small phone to an ultrawide 
 4. Landing panel, once you've landed on something.
 5. How was it? list, when you have chosen activities waiting.
 6. Tag filter bar.
-7. Activities panel: add-activity field, search/sort/compact controls, the list itself.
-8. Settings panel: Spinning, Activity Rows, Backup and Restore, and Debug (collapsed by default).
+7. Add activity panel: a single row with the add-activity field and Add button.
+8. Activities panel: search/sort/compact controls, the list itself. On phones, tapping its search scrolls it to the top of the screen.
+9. Settings panel: Spinning, Activity Rows, Backup and Restore, and Debug (collapsed by default).
+
+The quick activity search bar floats over the bottom of all of this.
 
 Styling is plain CSS, no framework, with theme variables in `src/index.css`, full dark-mode support via `prefers-color-scheme`, and each component's styling co-located in its own `.css` file next to it in `src/components/`.

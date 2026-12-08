@@ -5,6 +5,8 @@
 
 .add-activity-input {
 	flex: 1;
+	min-width: 0;
+	text-overflow: ellipsis;
 	padding: 10px 12px;
 	border-radius: var(--radius-small);
 	border: none;
@@ -20,14 +22,4 @@
 	outline: none;
 	border-color: var(--accent-color);
 	box-shadow: 0 0 0 3px var(--soft-accent-color);
-}
-
-@media (max-width: 599px) {
-	.add-activity {
-		flex-wrap: wrap;
-	}
-
-	.add-activity-input {
-		flex-basis: 100%;
-	}
 }

@@ -13,6 +13,9 @@ import {
 } from '../../../domain-logic/weight-logic/stable-probability-estimate-logic';
 import { getDecayedPreferenceScoreConfidence } from '../../../domain-logic/weight-logic/confidence-decay-logic';
 import { useNow } from '../../../hooks/useNow';
+import { filterActivitiesByName } from '../../../domain-logic/name-filter-logic';
+import { SearchIcon } from '../../svg-icons/SearchIcon';
+import { scrollSearchToTopOnPhone } from './scroll-search-to-top';
 import { ActivityRow, AddTagCombobox } from './ActivityRow';
 import { DEBUG_VALUE_PILL_KEYS, type DebugValuePillKey, type DebugValuePillRange } from '../../reusable/debug-value-pills';
 import { IconToggleButton } from '../../reusable/IconToggleButton';
@@ -187,11 +190,7 @@ export function ActivityList(props: ActivityListProps) {
 		return tagIDToCount;
 	}, [activities]);
 
-	const filteredActivities = useMemo(() => {
-		const queryText = query.trim().toLowerCase();
-		if (!queryText) return activities;
-		return activities.filter((activity) => activity.name.toLowerCase().includes(queryText));
-	}, [activities, query]);
+	const filteredActivities = useMemo(() => filterActivitiesByName(activities, query), [activities, query]);
 
 	const sortedActivities = useMemo(() => {
 		const filteredActivitiesCopy = [...filteredActivities];
@@ -277,13 +276,21 @@ export function ActivityList(props: ActivityListProps) {
 		<section className="activity-list">
 			<div className="activity-list-header">
 				<div className={`activity-list-controls${isSelectMode ? ' is-hidden' : ''}`}>
-					<input
-						type="search"
-						className="activity-list-search"
-						placeholder="Search activities…"
-						value={query}
-						onChange={(event) => setQuery(event.target.value)}
-					/>
+					<div className="activity-list-search">
+						<SearchIcon />
+						<input
+							type="search"
+							enterKeyHint="search"
+							placeholder="Search activities…"
+							aria-label="Search activities"
+							value={query}
+							onChange={(event) => setQuery(event.target.value)}
+							onFocus={(event) => scrollSearchToTopOnPhone(event.currentTarget)}
+							onKeyDown={(event) => {
+								if (event.key === 'Enter') event.currentTarget.blur();
+							}}
+						/>
+					</div>
 					<div className="activity-list-buttons">
 						<div className="activity-list-sort">
 							<label className="activity-list-sort-label">Sort:</label>

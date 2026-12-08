@@ -32,7 +32,7 @@ interface Props {
 	onToggleWheelPinned(): void;
 	onClearTagFilter(): void;
 	onRateLater(id: string): void;
-	onFeedback(id: string, action: RatingFeedbackAction): Promise<void>;
+	onFeedback(id: string, action: RatingFeedbackAction): Promise<boolean>;
 	onRename(id: string, name: string): Promise<void>;
 	/** Called whenever the landed-on activity id changes. Used to detect confusing remote changes to a shared wheel's in-progress spin. */
 	onLandedOnActivityIDChange?(id: string | null): void;

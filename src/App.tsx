@@ -36,7 +36,10 @@ import { createCloudWheelService } from './services/cloud/wheel-service';
 import { createSharedTagService } from './services/cloud/shared-tag-service';
 import { exportSharedWheelBackup } from './services/cloud/shared-wheel-service';
 import { getSharedWheelIDFromUrl, removeSharedWheelIDFromUrl } from './utils/url-params';
-import { useViewportBreakpoint } from './hooks/useViewportBreakpoint';
+import { useIsQuickActivitySearchOpen } from './hooks/useIsQuickActivitySearchOpen';
+import { QuickActivitySearch } from './components/panels/quick-activity-search/QuickActivitySearch';
+import { QuickActivitySearchBar } from './components/panels/quick-activity-search/QuickActivitySearchBar';
+import { FEEDBACK_ACTION_TO_PAST_TENSE_VERB } from './constants/feedback-buttons';
 
 function App() {
 	const auth = useAuth();
@@ -58,8 +61,7 @@ function App() {
 	}, []);
 	const dismissToast = useCallback((): void => setToast(null), []);
 	
-	const { isPhone } = useViewportBreakpoint();
-	const [addActivityButtonContainer, setAddActivityButtonContainer] = useState<HTMLDivElement | null>(null);
+	const quickActivitySearch = useIsQuickActivitySearchOpen();
 
 	// Only fires on hasAccess's rising edge (initial load already-unlocked, or right after entering the password), not on every render, so switching to your own wheel afterward doesn't get immediately overridden back to the shared tab.
 	useEffect(() => {
@@ -169,9 +171,9 @@ function App() {
 		chosenActivities.choose(activityID);
 	};
 
-	const handleRate = async (activityID: string, action: RatingFeedbackAction): Promise<void> => {
+	const handleRate = async (activityID: string, action: RatingFeedbackAction): Promise<boolean> => {
 		const wasRated = await activityState.applyFeedback(activityID, action);
-		if (!wasRated) return;
+		if (!wasRated) return false;
 		const chosenActivityBeforeRating = chosenActivities.findChosenActivity(activityID);
 		if (chosenActivityBeforeRating) {
 			activityIDToChosenActivityBeforeRatingRef.current.set(activityID, chosenActivityBeforeRating);
@@ -185,6 +187,15 @@ function App() {
 			clearedBy: action,
 		});
 		lockedActualWeights.reroll();
+		return true;
+	};
+
+	const handleRateFromActivityList = async (activityID: string, action: RatingFeedbackAction): Promise<void> => {
+		const wasRated = await handleRate(activityID, action);
+		const activity = activityState.activities.find((candidate) => candidate.id === activityID);
+		if (!wasRated || !activity) return;
+		const pastTenseVerb = FEEDBACK_ACTION_TO_PAST_TENSE_VERB[action];
+		showToast(`${pastTenseVerb} ${activity.name}`);
 	};
 
 	const handleDismissChosenActivity = (activityID: string): void => {
@@ -307,6 +318,9 @@ function App() {
 	 */
 	const isBackendLoading = auth.loading || wheels.loading;
 	const isSyncing = isBackendLoading || activityState.isLoading;
+	const unclearedChosenActivityIDs = chosenActivities.chosenActivitiesNewestFirst
+		.filter(({ clearedState }) => !clearedState)
+		.map(({ activity }) => activity.id);
 
 	return (
 		<SpinCountProvider>
@@ -390,6 +404,10 @@ function App() {
 							onDeleteTag={handleDeleteTag}
 						/>
 
+						<section className="app-panel app-panel-one-row" aria-label="Add activity">
+							<AddActivity onAdd={activityState.add} />
+						</section>
+
 						<section className="app-panel">
 							<div className='app-panel-title'>
 								<h2>
@@ -400,9 +418,7 @@ function App() {
 										</span>
 									)}
 								</h2>
-								{isPhone && <div ref={setAddActivityButtonContainer} />}
 							</div>
-							<AddActivity onAdd={activityState.add} mobileButtonContainer={addActivityButtonContainer} />
 							<ActivityList
 								activities={filterOn ? filteredActivities : activityState.activities}
 								debugValuePillKeyToIsVisible={debug.debugValuePillKeyToIsVisible}
@@ -415,7 +431,7 @@ function App() {
 								lockedActualWeightByActivityID={lockedActualWeights.lockedActualWeightByActivityID}
 								lockedActualProbabilityByActivityID={lockedActualWeights.lockedActualProbabilityByActivityID}
 								onRename={activityState.rename}
-								onFeedback={handleRate}
+								onFeedback={handleRateFromActivityList}
 								onUndoRating={handleUndoRating}
 								onDelete={handleDelete}
 								onUpdateTags={handleUpdateTags}
@@ -469,6 +485,19 @@ function App() {
 									: "Data lives only in this browser. Sign in to save it to your account, or use Backup and Restore to keep a copy."}
 							</p>
 						</footer>
+
+						<QuickActivitySearchBar onOpen={quickActivitySearch.open} />
+
+						{quickActivitySearch.isOpen && (
+							<QuickActivitySearch
+								activities={activityState.activities}
+								chosenActivityIDsNewestFirst={unclearedChosenActivityIDs}
+								isLoading={activityState.isLoading}
+								onRate={handleRate}
+								onUndoRating={(activityID) => void handleUndoRating(activityID)}
+								onClose={quickActivitySearch.close}
+							/>
+						)}
 
 						{toast && (
 							<Toast

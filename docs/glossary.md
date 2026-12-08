@@ -38,6 +38,12 @@ Definitions of the terms this project defines for itself, and the correct termin
 
 **How was it? list**: The list near the wheel of the user's chosen activities, waiting to be rated or dismissed. Each user has their own.
 
+**Quick activity search**: The place for finding an activity and rating it right away, opened over the app.
+
+**Quick activity search bar**: The bar at the bottom of the screen that opens quick activity search.
+
+**Quick activity search result**: One activity listed in quick activity search, with its rating buttons.
+
 **Session**: A set of back-to-back spins done before resetting or reloading the browser.
 
 **Remaining activities**: The activities that can still be spun this session and have not been spun yet.

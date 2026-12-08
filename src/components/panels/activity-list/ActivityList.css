@@ -32,19 +32,35 @@
 }
 
 .activity-list-search {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	flex: 999 0 160px;
 	min-width: 160px;
-	padding: 8px 12px;
-	border-radius: var(--radius-small);
-	border: none;
-	background: var(--background-color);
-	font-size: 0.875rem;
+	padding: 0 14px;
+	border-radius: 999px;
+	background: var(--soft-background-color);
+	color: var(--soft-text-color);
+	scroll-margin-top: 12px;
 }
 
-.activity-list-search:focus {
-	outline: none;
-	border-color: var(--accent-color);
+.activity-list-search:focus-within {
 	box-shadow: 0 0 0 3px var(--soft-accent-color);
+}
+
+.activity-list-search svg {
+	flex-shrink: 0;
+}
+
+.activity-list-search input {
+	flex: 1;
+	min-width: 0;
+	padding: 7px 0;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: var(--text-color);
+	font-size: 1rem;
 }
 
 .activity-list-sort {

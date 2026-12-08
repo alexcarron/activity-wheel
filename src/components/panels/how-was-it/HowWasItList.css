@@ -90,86 +90,8 @@
 	color: var(--muted-text-color);
 }
 
-.how-was-it-cleared-actions {
-	display: flex;
-	align-items: stretch;
-	gap: 4px;
-	flex-shrink: 0;
-}
-
-.how-was-it-cleared-message {
-	position: relative;
-	isolation: isolate;
-	overflow: hidden;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 0 10px;
-	background: var(--elevated-background-color);
-	border-radius: var(--radius-small);
-	color: var(--how-was-it-cleared-text-color);
-	font-size: 0.8125rem;
-	font-weight: 500;
-	white-space: nowrap;
-}
-
-.how-was-it-cleared-message::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	background: color-mix(in srgb, var(--how-was-it-cleared-color) 22%, var(--elevated-background-color));
-	transform-origin: left;
-	animation: how-was-it-countdown-drain var(--how-was-it-countdown-duration) linear forwards;
-}
-
-.how-was-it-cleared-message.is-countdown-paused::before {
-	animation-play-state: paused;
-}
-
-@keyframes how-was-it-countdown-drain {
-	from {
-		transform: scaleX(1);
-	}
-
-	to {
-		transform: scaleX(0);
-	}
-}
-
-.how-was-it-cleared-message.is-cleared-by-love {
-	--how-was-it-cleared-color: var(--love-color);
-	--how-was-it-cleared-text-color: var(--strong-love-color);
-}
-
-.how-was-it-cleared-message.is-cleared-by-like {
-	--how-was-it-cleared-color: var(--good-color);
-	--how-was-it-cleared-text-color: var(--strong-good-color);
-}
-
-.how-was-it-cleared-message.is-cleared-by-neutral {
-	--how-was-it-cleared-color: var(--neutral-color);
-	--how-was-it-cleared-text-color: var(--strong-neutral-color);
-}
-
-.how-was-it-cleared-message.is-cleared-by-dislike {
-	--how-was-it-cleared-color: var(--warning-color);
-	--how-was-it-cleared-text-color: var(--strong-warning-color);
-}
-
-.how-was-it-cleared-message.is-cleared-by-hate {
-	--how-was-it-cleared-color: var(--hate-color);
-	--how-was-it-cleared-text-color: var(--strong-hate-color);
-}
-
-.how-was-it-cleared-message.is-cleared-by-dismissal {
-	--how-was-it-cleared-color: var(--muted-text-color);
-	--how-was-it-cleared-text-color: var(--muted-text-color);
-}
-
 @media (pointer: coarse) {
-	.how-was-it-actions .icon-btn,
-	.how-was-it-cleared-actions .icon-btn {
+	.how-was-it-actions .icon-btn {
 		min-width: 44px;
 		min-height: 44px;
 	}
