@@ -1,7 +1,7 @@
 import net from 'node:net'
 import { spawn } from 'node:child_process'
 
-const PORT = 5173
+const PORT = 5175
 const HOSTS = ['127.0.0.1', '::1', 'localhost']
 
 function canConnect(port, host) {

@@ -1,15 +1,6 @@
-/**
- * JSON backup / restore controls for the Settings panel.
- *
- * - Export downloads a `.json` file with every wheel, activity, and tag.
- * - Import accepts a file and replaces ALL wheels (with a warning).
- * - Clear wheel removes all activities + tags from the active wheel only.
- * - Clear all wheels wipes everything and starts fresh with one blank wheel.
- * - In readOnly mode (e.g. an active shared wheel, which isn't the viewer's data to wipe or overwrite), only Export JSON is shown.
- */
-
 import { useCallback, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { ConfirmationModal } from '../../reusable/ConfirmationModal';
 import './BackupControls.css';
 
 interface Props {
@@ -23,6 +14,9 @@ interface Props {
 export function BackupControls({ exportJson, importJson, clearWheel, clearAllWheels, readOnly = false }: Props) {
 	const fileRef = useRef<HTMLInputElement>(null);
 	const [status, setStatus] = useState<string | null>(null);
+	const [filePendingImport, setFilePendingImport] = useState<File | null>(null);
+	const [isClearWheelModalOpen, setIsClearWheelModalOpen] = useState(false);
+	const [isClearAllWheelsModalOpen, setIsClearAllWheelsModalOpen] = useState(false);
 
 	const onExport = useCallback(async (): Promise<void> => {
 		setStatus(null);
@@ -42,17 +36,14 @@ export function BackupControls({ exportJson, importJson, clearWheel, clearAllWhe
 		}
 	}, [exportJson]);
 
-	const onImport = useCallback(
-		async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
-			const file = event.target.files?.[0];
-			event.target.value = '';
-			if (!file) return;
-			if (
-				!window.confirm(
-					'Importing will DELETE ALL existing wheels and replace them with the wheels in this file. This cannot be undone. Continue?',
-				)
-			)
-				return;
+	const onFileSelected = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
+		const file = event.target.files?.[0];
+		event.target.value = '';
+		if (file) setFilePendingImport(file);
+	}, []);
+
+	const importFile = useCallback(
+		async (file: File): Promise<void> => {
 			try {
 				const text = await file.text();
 				await importJson(text);
@@ -66,8 +57,6 @@ export function BackupControls({ exportJson, importJson, clearWheel, clearAllWhe
 	);
 
 	const onClearWheel = useCallback(async (): Promise<void> => {
-		if (!window.confirm('Delete all activities and tags in this wheel? This cannot be undone.'))
-			return;
 		try {
 			await clearWheel();
 			setStatus('Wheel cleared.');
@@ -78,12 +67,6 @@ export function BackupControls({ exportJson, importJson, clearWheel, clearAllWhe
 	}, [clearWheel]);
 
 	const onClearAllWheels = useCallback(async (): Promise<void> => {
-		if (
-			!window.confirm(
-				'Delete ALL wheels and all their activities? This cannot be undone. You will be left with one blank wheel.',
-			)
-		)
-			return;
 		try {
 			await clearAllWheels();
 			setStatus('All wheels deleted. Starting fresh.');
@@ -120,18 +103,48 @@ export function BackupControls({ exportJson, importJson, clearWheel, clearAllWhe
 							type="file"
 							accept="application/json"
 							className="visually-hidden"
-							onChange={(event) => void onImport(event)}
+							onChange={onFileSelected}
 						/>
-						<button type="button" className="btn btn-danger" onClick={() => void onClearWheel()}>
+						<button type="button" className="btn btn-danger" onClick={() => setIsClearWheelModalOpen(true)}>
 							Clear wheel
 						</button>
-						<button type="button" className="btn btn-danger" onClick={() => void onClearAllWheels()}>
+						<button type="button" className="btn btn-danger" onClick={() => setIsClearAllWheelsModalOpen(true)}>
 							Clear all wheels
 						</button>
 					</>
 				)}
 			</div>
 			{status && <p className="backup-status" role="status">{status}</p>}
+			{filePendingImport && (
+				<ConfirmationModal
+					title="Replace all wheels?"
+					message="All existing wheels will be deleted and replaced with the wheels in this file. This cannot be undone."
+					confirmButtonLabel="Import"
+					confirmationPhrase="replace all wheels"
+					onConfirm={() => void importFile(filePendingImport)}
+					onClose={() => setFilePendingImport(null)}
+				/>
+			)}
+			{isClearWheelModalOpen && (
+				<ConfirmationModal
+					title="Clear wheel?"
+					message="All activities and tags in this wheel will be deleted. This cannot be undone."
+					confirmButtonLabel="Clear wheel"
+					confirmationPhrase="delete all activities"
+					onConfirm={() => void onClearWheel()}
+					onClose={() => setIsClearWheelModalOpen(false)}
+				/>
+			)}
+			{isClearAllWheelsModalOpen && (
+				<ConfirmationModal
+					title="Clear all wheels?"
+					message="All wheels and their activities will be deleted, leaving one blank wheel. This cannot be undone."
+					confirmButtonLabel="Clear all wheels"
+					confirmationPhrase="delete all wheels"
+					onConfirm={() => void onClearAllWheels()}
+					onClose={() => setIsClearAllWheelsModalOpen(false)}
+				/>
+			)}
 		</div>
 	);
 }

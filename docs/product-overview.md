@@ -88,6 +88,8 @@ The filter is intentionally session-only. It resets on page load and whenever yo
 
 The activity list below the wheel shows every activity (or the tag-filtered subset, if a filter's active), with search and three sort options: date added, name, and most enjoyed (by preference score).
 
+Add an activity by typing its name and pressing Enter or the Add button. Ctrl+Enter also adds what you typed, even after you've clicked somewhere else.
+
 Each row supports:
 
 - Click the name to rename it inline.
@@ -137,6 +139,12 @@ The Settings panel at the bottom of the page holds every setting, in four sectio
 - Debug, described below, collapsed by default.
 
 Your settings are Rate later by default, Show tags, Show date added, and everything in Debug. This browser always remembers them, even after you sign out. When you're signed in they're also saved to your account, so they follow you across devices. Changes from another device show up the next time the app reloads your profile, such as on a page reload. If your account has nothing saved for a setting yet, it takes the value from the browser you're using. If saving to your account fails, you see a message, and the account's older value comes back the next time your profile loads.
+
+## Confirming actions
+
+Deleting an activity, wheel, or tag, importing a backup, clearing wheels, and importing local wheels all ask first in the app's own modal. Press Enter or Delete to confirm, and Escape or click outside the modal to cancel. The app's other keyboard shortcuts do nothing while a modal is open. On phones the modal slides up from the bottom of the screen.
+
+Import JSON, Clear wheel, and Clear all wheels also make you type a confirmation phrase first (`replace all wheels`, `delete all activities`, and `delete all wheels`), since they can destroy a lot at once.
 
 ## Backup and restore
 

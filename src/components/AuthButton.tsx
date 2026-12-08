@@ -5,10 +5,10 @@ import { LoadingSpinner } from './reusable/LoadingSpinner';
 import { hasSavedCloudWheels, migrateLocalDataToCloud } from '../services/cloud/migration-service';
 import { toErrorMessage } from '../utils/error-message';
 import { GoogleIcon } from './svg-icons/GoogleIcon';
+import { ConfirmationModal } from './reusable/ConfirmationModal';
 import './AuthButton.css';
 
 interface AuthButtonProps {
-	/** Called after a successful local-to-cloud import so the caller can reload wheels. */
 	onLocalDataImported(): void;
 }
 
@@ -17,6 +17,7 @@ export function AuthButton({ onLocalDataImported }: AuthButtonProps) {
 	const [isEditingName, setIsEditingName] = useState(false);
 	const [importStatus, setImportStatus] = useState<string | null>(null);
 	const [canImportLocalWheels, setCanImportLocalWheels] = useState(false);
+	const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
 	const userID = auth.user?.id;
 	useEffect(() => {
@@ -60,12 +61,6 @@ export function AuthButton({ onLocalDataImported }: AuthButtonProps) {
 
 	const handleImportLocalData = async (): Promise<void> => {
 		if (!auth.user) return;
-		if (
-			!window.confirm(
-				"Import this browser's local wheels into your account? This only works once, before your account has any saved wheels.",
-			)
-		)
-			return;
 		setImportStatus('Importing…');
 		try {
 			const count = await migrateLocalDataToCloud(auth.user.id);
@@ -84,7 +79,7 @@ export function AuthButton({ onLocalDataImported }: AuthButtonProps) {
 				{auth.displayName}
 			</button>
 			{canImportLocalWheels && (
-				<button type="button" className="auth-button-import" onClick={() => void handleImportLocalData()}>
+				<button type="button" className="auth-button-import" onClick={() => setIsImportModalOpen(true)}>
 					Import local wheels
 				</button>
 			)}
@@ -92,6 +87,16 @@ export function AuthButton({ onLocalDataImported }: AuthButtonProps) {
 				Sign out
 			</button>
 			{importStatus && <span className="auth-button-import-status">{importStatus}</span>}
+			{isImportModalOpen && (
+				<ConfirmationModal
+					title="Import local wheels?"
+					message="This browser's wheels will be copied into your account. This only works once, before your account has any saved wheels."
+					confirmButtonLabel="Import"
+					isConfirmDanger={false}
+					onConfirm={() => void handleImportLocalData()}
+					onClose={() => setIsImportModalOpen(false)}
+				/>
+			)}
 		</div>
 	);
 }

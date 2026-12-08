@@ -13,6 +13,7 @@ import { TrashIcon } from '../../svg-icons/TrashIcon';
 import { CheckIcon } from '../../svg-icons/CheckIcon';
 import { RatingIconButtons } from '../../reusable/RatingIconButtons';
 import { UndoRatingButton } from './UndoRatingButton';
+import { ConfirmationModal } from '../../reusable/ConfirmationModal';
 import './ActivityRow.css';
 
 const PAGE_LOADED_AT = Date.now();
@@ -353,6 +354,7 @@ function ActivityRowComponent({
 	const [isEditingName, setIsEditingName] = useState(false);
 	const [draft, setDraft] = useState('');
 	const [busy, setBusy] = useState(false);
+	const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const hasTags = (activity.tagIds ?? []).length > 0;
 	const hasVisibleDebugPills = debugValues !== null && DEBUG_VALUE_PILL_KEYS.some((key) => debugValuePillKeyToIsVisible[key]);
@@ -366,7 +368,7 @@ function ActivityRowComponent({
 
 	useEffect(() => {
 		onEditingChange?.(activity.id, isEditingName);
-		// Cleanup handles the row unmounting mid-edit.
+		// The cleanup must report the edit as ended because the row can unmount mid-edit.
 		return () => {
 			if (isEditingName) onEditingChange?.(activity.id, false);
 		};
@@ -419,8 +421,7 @@ function ActivityRowComponent({
 		[activity.id, onFeedback],
 	);
 
-	const handleDelete = useCallback(async (): Promise<void> => {
-		if (!window.confirm(`Delete "${activity.name}"?`)) return;
+	const deleteActivity = useCallback(async (): Promise<void> => {
 		setBusy(true);
 		try {
 			await onDelete(activity.id);
@@ -428,9 +429,7 @@ function ActivityRowComponent({
 		finally {
 			setBusy(false);
 		}
-	}, [activity.id, activity.name, onDelete]);
-
-	/* --- Tag callbacks --- */
+	}, [activity.id, onDelete]);
 
 	const handleAddTag = useCallback(
 		async (tagName: string) => {
@@ -476,6 +475,7 @@ function ActivityRowComponent({
 		activity,
 		pageLoadedAt: PAGE_LOADED_AT,
 	});
+	const deleteModalMessage = `"${activity.name}" will be deleted. This cannot be undone.`;
 	const ratingAndDeleteButtons = (
 		<div className="activity-row-feedback">
 			{undoableRatingAction && (
@@ -485,7 +485,16 @@ function ActivityRowComponent({
 				/>
 			)}
 			<RatingIconButtons undoableRatingAction={undoableRatingAction} onRate={handleFeedback} />
-			<DeleteButton onClick={() => void handleDelete()} disabled={busy} />
+			<DeleteButton onClick={() => setIsDeleteModalOpen(true)} disabled={busy} />
+			{isDeleteModalOpen && (
+				<ConfirmationModal
+					title="Delete activity?"
+					message={deleteModalMessage}
+					confirmButtonLabel="Delete"
+					onConfirm={() => void deleteActivity()}
+					onClose={() => setIsDeleteModalOpen(false)}
+				/>
+			)}
 		</div>
 	);
 
@@ -630,7 +639,6 @@ function ActivityRowComponent({
 				<div className="activity-row-selector-circle">{isSelected && <CheckIcon />}</div>
 			</div>
 			<div className="activity-row-body">
-				{/* Top row: name (+ inline add-tag when empty) | feedback buttons */}
 				<div className="activity-row-top">
 					<div className="activity-row-name-area">
 						{isEditingName ? (

@@ -1,16 +1,7 @@
-/**
- * WheelTabs. Tab bar for switching between named wheels.
- * UI rules:
- * - Active tab is highlighted.
- * - Double-click a tab name to rename it inline.
- * - Hover a tab to reveal the × delete button (only when 2+ wheels).
- * - The + button opens an inline creation form below the tabs.
- * - [ / ] hotkeys cycle wheels (managed by useWheels, shown as hints here). 
- */
-
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Wheel } from '../../../domain-logic/types';
 import { SharedWheelIcon } from '../../svg-icons/SharedWheelIcon';
+import { ConfirmationModal } from '../../reusable/ConfirmationModal';
 import './WheelTabs.css';
 
 interface Props {
@@ -39,17 +30,17 @@ export function WheelTabs({
 	const [renamingID, setRenamingID] = useState<string | null>(null);
 	const [renameValue, setRenameValue] = useState('');
 
+	const [wheelPendingDeletion, setWheelPendingDeletion] = useState<Wheel | null>(null);
+
 	const newNameInputRef = useRef<HTMLInputElement>(null);
 	const renameInputRef = useRef<HTMLInputElement>(null);
 
-	// Focus creation input when form opens.
 	useEffect(() => {
 		if (creating) {
 			setTimeout(() => newNameInputRef.current?.focus(), 0);
 		}
 	}, [creating]);
 
-	// Focus rename input when rename starts.
 	useEffect(() => {
 		if (renamingID) {
 			setTimeout(() => renameInputRef.current?.select(), 0);
@@ -93,19 +84,9 @@ export function WheelTabs({
 		setRenamingID(null);
 	}, [renamingID, renameValue, onRename]);
 
-	const handleDelete = useCallback(
-		async (event: React.MouseEvent, id: string) => {
-			event.stopPropagation();
-			const wheel = wheels.find((candidate) => candidate.id === id);
-			if (!wheel) return;
-			if (!window.confirm(`Delete "${wheel.name}" and all its activities? This cannot be undone.`))
-				return;
-			await onDelete(id);
-		},
-		[wheels, onDelete],
-	);
-
 	const sortedWheels = [...wheels].sort((wheel1, wheel2) => wheel1.createdAt - wheel2.createdAt);
+
+	const deleteModalMessage = `"${wheelPendingDeletion?.name}" and all its activities will be deleted. This cannot be undone.`;
 
 	return (
 		<div className="wheel-tabs-wrap">
@@ -147,19 +128,16 @@ export function WheelTabs({
 								>
 									{isShared && <SharedWheelIcon />}
 									{wheel.name}
-									{/* {isActive && wheels.length > 1 && (
-                    <span className="wheel-tab-hotkeys" aria-hidden="true">
-                      <KeyboardHint label={HOTKEYS.PREV_WHEEL.label} />
-                      <KeyboardHint label={HOTKEYS.NEXT_WHEEL.label} />
-                    </span>
-                  )} */}
 								</button>
 							)}
 							{canDelete && !isRenaming && (
 								<button
 									type="button"
 									className="wheel-tab-delete"
-									onClick={(event) => void handleDelete(event, wheel.id)}
+									onClick={(event) => {
+										event.stopPropagation();
+										setWheelPendingDeletion(wheel);
+									}}
 									aria-label={`Delete ${wheel.name}`}
 									title={`Delete ${wheel.name}`}
 								>
@@ -170,7 +148,6 @@ export function WheelTabs({
 					);
 				})}
 
-				{/* + button */}
 				<button
 					type="button"
 					className="wheel-tab-add"
@@ -182,7 +159,6 @@ export function WheelTabs({
 				</button>
 			</div>
 
-			{/* Inline create form */}
 			{creating && (
 				<div className="wheel-create-form">
 					<input
@@ -242,6 +218,16 @@ export function WheelTabs({
 						</button>
 					</div>
 				</div>
+			)}
+
+			{wheelPendingDeletion && (
+				<ConfirmationModal
+					title="Delete wheel?"
+					message={deleteModalMessage}
+					confirmButtonLabel="Delete"
+					onConfirm={() => void onDelete(wheelPendingDeletion.id)}
+					onClose={() => setWheelPendingDeletion(null)}
+				/>
 			)}
 		</div>
 	);

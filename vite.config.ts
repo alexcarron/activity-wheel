@@ -6,11 +6,11 @@ export default defineConfig({
   base: '/activity-wheel/',
   plugins: [react()],
   server: {
-    port: 5173,
+    port: 5175,
     strictPort: true,
   },
   preview: {
-    port: 5173,
+    port: 5175,
     strictPort: true,
   },
 })

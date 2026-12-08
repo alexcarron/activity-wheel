@@ -6,6 +6,10 @@
  */
 
 export const HOTKEYS = {
+	ADD_ACTIVITY: {
+		code: 'Enter',
+		label: 'Ctrl+Enter',
+	},
 	SPIN_WHEEL: {
 		code: 'Space',
 		label: 'Space',
@@ -41,6 +45,18 @@ export const HOTKEYS = {
 	SWITCH_TO_NEXT_WHEEL: {
 		code: 'BracketRight',
 		label: ']',
+	},
+	CONFIRM_MODAL: {
+		code: 'Enter',
+		label: 'Enter',
+	},
+	CONFIRM_MODAL_ALTERNATIVE: {
+		code: 'Delete',
+		label: 'Delete',
+	},
+	CANCEL_MODAL: {
+		code: 'Escape',
+		label: 'Esc',
 	},
 } as const;
 

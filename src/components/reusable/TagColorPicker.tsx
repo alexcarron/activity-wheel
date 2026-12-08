@@ -1,13 +1,10 @@
-/**
- * Reusable color/rename popover for a tag. Used by any tag pill that lets the user edit a tag: activity-row tag pills and tag-filter-bar pills.
- */
-
 import { createPortal } from 'react-dom';
 import { useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import { TAG_COLOR_PRESETS } from '../../constants/tag-colors';
 import { toErrorMessage } from '../../utils/error-message';
 import { TrashIcon } from '../svg-icons/TrashIcon';
+import { ConfirmationModal } from './ConfirmationModal';
 import './TagColorPicker.css';
 
 interface TagColorPickerPopoverProps {
@@ -33,9 +30,9 @@ export function TagColorPickerPopover({
 }: TagColorPickerPopoverProps) {
 	const [draftName, setDraftName] = useState(tagName);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
+	const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-	const handleDelete = async (): Promise<void> => {
-		if (!window.confirm(`Delete tag "${tagName}"? This removes it from every activity.`)) return;
+	const deleteTagAndClose = async (): Promise<void> => {
 		await onDelete();
 		onClose();
 	};
@@ -70,6 +67,8 @@ export function TagColorPickerPopover({
 		}
 	};
 
+	const deleteModalMessage = `"${tagName}" will be removed from every activity. This cannot be undone.`;
+
 	return createPortal(
 		<div
 			ref={popoverRef}
@@ -92,7 +91,7 @@ export function TagColorPickerPopover({
 				<button
 					type="button"
 					className="tag-color-picker-delete"
-					onClick={() => void handleDelete()}
+					onClick={() => setIsDeleteModalOpen(true)}
 					title="Delete tag"
 					aria-label="Delete tag"
 				>
@@ -137,6 +136,15 @@ export function TagColorPickerPopover({
 					Remove color
 				</button>
 			</div>
+			{isDeleteModalOpen && (
+				<ConfirmationModal
+					title="Delete tag?"
+					message={deleteModalMessage}
+					confirmButtonLabel="Delete"
+					onConfirm={() => void deleteTagAndClose()}
+					onClose={() => setIsDeleteModalOpen(false)}
+				/>
+			)}
 		</div>,
 		document.body,
 	);

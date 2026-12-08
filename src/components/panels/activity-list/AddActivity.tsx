@@ -1,14 +1,11 @@
-/**
- * Tiny form to append a new activity. Trims input, ignores empty submissions, and clears itself on success. The owning hook handles persistence. 
- */
-
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import './AddActivity.css';
 import { useViewportBreakpoint } from '../../../hooks/useViewportBreakpoint';
 import { MAXIMUM_ACTIVITY_NAME_LENGTH } from '../../../domain-logic/types';
 import { AddActivityButton } from './AddActivityButton';
+import { HOTKEYS } from '../../../constants/hotkeys';
 
 const ADD_ACTIVITY_FORM_ID = 'add-activity-form';
 
@@ -21,6 +18,7 @@ export function AddActivity({ onAdd, mobileButtonContainer }: Props) {
 	const [name, setName] = useState('');
 	const [busy, setBusy] = useState(false);
 	const { isPhone } = useViewportBreakpoint();
+	const formRef = useRef<HTMLFormElement>(null);
 
 	const submit = useCallback(
 		async (event: FormEvent): Promise<void> => {
@@ -39,12 +37,23 @@ export function AddActivity({ onAdd, mobileButtonContainer }: Props) {
 		[name, onAdd],
 	);
 
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent): void => {
+			if (!event.ctrlKey || event.key !== HOTKEYS.ADD_ACTIVITY.code) return;
+			event.preventDefault();
+			if (!event.repeat && !busy) formRef.current?.requestSubmit();
+		};
+
+		window.addEventListener('keydown', onKeyDown);
+		return () => window.removeEventListener('keydown', onKeyDown);
+	}, [busy]);
+
 	const addActivityButton = (
 		<AddActivityButton formID={ADD_ACTIVITY_FORM_ID} disabled={busy || name.trim().length === 0} />
 	);
 
 	return (
-		<form id={ADD_ACTIVITY_FORM_ID} className="add-activity" onSubmit={submit}>
+		<form ref={formRef} id={ADD_ACTIVITY_FORM_ID} className="add-activity" onSubmit={submit}>
 			<input
 				type="text"
 				className="add-activity-input"
