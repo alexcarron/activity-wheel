@@ -25,6 +25,7 @@ import { WheelView } from './components/panels/wheel/WheelView';
 import { HowWasItList } from './components/panels/how-was-it/HowWasItList';
 import { ActivityList } from './components/panels/activity-list/ActivityList';
 import { AddActivity } from './components/panels/activity-list/AddActivity';
+import { sortTagsByUsage } from './domain-logic/tag-usage-logic';
 import { SettingsPanel } from './components/panels/settings/SettingsPanel';
 import { useSettings } from './hooks/useSettings';
 import { TagFilterBar } from './components/panels/tag-filter/TagFilterBar';
@@ -149,6 +150,11 @@ function App() {
 		[sharedAccess.unlockedWheels, wheels],
 	);
 
+	const tagsSortedByUsage = useMemo(
+		() => sortTagsByUsage({ tags: tagFilter.tagMetadata, activities: activityState.activities }),
+		[tagFilter.tagMetadata, activityState.activities],
+	);
+
 	const filteredActivities = useMemo(
 		() =>
 			filterActivitiesByTags(
@@ -215,6 +221,11 @@ function App() {
 			activityIDToChosenActivityBeforeRatingRef.current.delete(activityID);
 		}
 		lockedActualWeights.reroll();
+	};
+
+	const handleAddActivity = async (name: string, tagNames: string[]): Promise<void> => {
+		const tags = await tagFilter.registerTags(tagNames);
+		await activityState.add(name, tags.map((tag) => tag.id));
 	};
 
 	const handleAddTagToActivity = async (activityID: string, tagName: string): Promise<void> => {
@@ -405,7 +416,7 @@ function App() {
 						/>
 
 						<section className="app-panel app-panel-one-row" aria-label="Add activity">
-							<AddActivity onAdd={activityState.add} />
+							<AddActivity existingTagsSortedByUsage={tagsSortedByUsage} onAdd={handleAddActivity} />
 						</section>
 
 						<section className="app-panel">

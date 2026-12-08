@@ -91,6 +91,8 @@ The activity list below the wheel shows every activity (or the tag-filtered subs
 
 Add an activity by typing its name and pressing Enter or the Add button. Ctrl+Enter also adds what you typed, even after you've clicked somewhere else.
 
+You can type tags right into that field. Typing `#` at the start or after a space lists your existing tags, most used first, and narrows the list as you type. Use the arrow keys to move, Enter or Tab to pick, and Escape to close. You can also just type `#outdoor` or `#"Board Games"`, and add several at once with commas like `#outdoor,cheap`. Capitalization doesn't matter when matching an existing tag, and a name that doesn't match one becomes a new tag. Tags are highlighted in their own color, hovering shows whether each is existing or new, and they're taken out of the activity's name when you add it. To keep a `#` as ordinary text, click its highlight or type `\` right before it.
+
 Each row supports:
 
 - Click the name to rename it inline.

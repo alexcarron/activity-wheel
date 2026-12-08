@@ -1,25 +1,9 @@
 .add-activity {
 	display: flex;
+	align-items: flex-start;
 	gap: 10px;
 }
 
-.add-activity-input {
-	flex: 1;
-	min-width: 0;
-	text-overflow: ellipsis;
-	padding: 10px 12px;
-	border-radius: var(--radius-small);
-	border: none;
-	background: var(--background-color);
-	color: var(--text-color);
-	font-size: 0.875rem;
-	transition:
-		border-color 120ms ease,
-		box-shadow 120ms ease;
-}
-
-.add-activity-input:focus {
-	outline: none;
-	border-color: var(--accent-color);
-	box-shadow: 0 0 0 3px var(--soft-accent-color);
+.add-activity .btn {
+	min-height: calc(0.875rem * 1.45 + 20px);
 }

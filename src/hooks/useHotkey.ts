@@ -24,8 +24,8 @@ export function useHotkey(code: string, handler: () => void, enabled: boolean = 
 		const onKeyDown = (event: KeyboardEvent): void => {
 			if (event.code !== code || event.repeat) return;
 			if (event.ctrlKey || event.metaKey || event.altKey) return;
-			const tagName = (event.target as HTMLElement).tagName.toLowerCase();
-			if (tagName === 'input' || tagName === 'textarea' || tagName === 'select') return;
+			const isTypingTarget = (event.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+			if (isTypingTarget) return;
 			event.preventDefault();
 			handlerRef.current();
 		};

@@ -1,0 +1,32 @@
+.tag-suggestion-list {
+	position: fixed;
+	z-index: 1000;
+	width: 12rem;
+	max-width: calc(100vw - 16px);
+	max-height: 11rem;
+	overflow-y: auto;
+	margin: 0;
+	padding: var(--spacing-small);
+	list-style: none;
+	background: var(--elevated-background-color);
+	border-radius: var(--radius-small);
+	box-shadow: var(--shadow);
+}
+
+.tag-suggestion {
+	display: block;
+	width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-align: left;
+	padding: var(--spacing-medium) var(--spacing-large);
+	border: none;
+	border-radius: var(--radius-small);
+	background: none;
+	font-size: 0.875rem;
+}
+
+.tag-suggestion[aria-selected='true'] {
+	background: var(--soft-accent-color);
+}

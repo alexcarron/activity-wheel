@@ -14,7 +14,7 @@ interface UseActivitiesApi {
 	readonly activities: readonly Activity[];
 	readonly isLoading: boolean;
 	readonly errorMessage: string | null;
-	add(name: string): Promise<void>;
+	add(name: string, tagIDs: string[]): Promise<void>;
 	rename(id: string, name: string): Promise<void>;
 	remove(id: string): Promise<void>;
 	/** Returns whether the feedback was applied. */
@@ -137,10 +137,10 @@ export function useActivities(
 	);
 
 	const add = useCallback(
-		async (name: string): Promise<void> => {
+		async (name: string, tagIDs: string[]): Promise<void> => {
 			const trimmedName = name.trim();
 			if (trimmedName.length === 0) throw new Error('Activity name cannot be empty');
-			const activity = newActivity(newID(), trimmedName, Date.now(), wheelRef.current);
+			const activity = { ...newActivity(newID(), trimmedName, Date.now(), wheelRef.current), tagIds: tagIDs };
 			const nextActivities = [...latestActivitiesRef.current, activity];
 			latestActivitiesRef.current = nextActivities;
 			setActivities(nextActivities);

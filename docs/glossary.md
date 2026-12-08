@@ -26,6 +26,14 @@ Definitions of the terms this project defines for itself, and the correct termin
 
 **Confirmation phrase**: The words a user has to type in a modal before its action can be confirmed.
 
+**Typed quick input**: The add activity field, where tags can be typed along with the name.
+
+**Typed tag**: A piece of the typed quick input like `#games` or `#"Board Games"` that is highlighted and becomes a tag instead of part of the name.
+
+**Escaped typed tag**: A typed tag the user chose to keep as ordinary text.
+
+**Tag suggestion list**: The list of existing tags that opens while typing a typed tag.
+
 **Spin**: One turn of the wheel to get a random activity.
 
 **Landed-on activity**: The activity the wheel landed on after a spin. The user has not decided anything about it yet.

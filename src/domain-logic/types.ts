@@ -17,6 +17,8 @@ export interface PreferenceEstimateSnapshot {
 
 export const MAXIMUM_ACTIVITY_NAME_LENGTH = 10000;
 
+export const MAXIMUM_TAG_NAME_LENGTH = 60;
+
 export interface Activity {
 	id: string;
 	/** Which wheel this activity belongs to. Defaults to 'default' for migrated records */

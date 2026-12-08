@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { MAXIMUM_ACTIVITY_NAME_LENGTH, type Activity, type RatingFeedbackAction, type TagMetadata } from '../../../domain-logic/types';
+import { MAXIMUM_ACTIVITY_NAME_LENGTH, MAXIMUM_TAG_NAME_LENGTH, type Activity, type RatingFeedbackAction, type TagMetadata } from '../../../domain-logic/types';
 import { getUndoableRatingAction } from '../../../domain-logic/weight-logic/weight-feedback-response-logic';
 import { formatDate, formatCompactDate } from '../../../utils/format';
 import { DEBUG_VALUE_PILL_KEYS, type DebugValuePillKey, type DebugValuePillRange } from '../../reusable/debug-value-pills';
@@ -248,7 +248,7 @@ export function AddTagCombobox({
 							value={query}
 							onChange={(event) => setQuery(event.target.value)}
 							onKeyDown={onKeyDown}
-							maxLength={60}
+							maxLength={MAXIMUM_TAG_NAME_LENGTH}
 							autoComplete="off"
 						/>
 						<ul className="tag-combobox-list" role="listbox">
