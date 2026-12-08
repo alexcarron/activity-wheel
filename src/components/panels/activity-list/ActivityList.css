@@ -37,10 +37,11 @@
 	gap: 8px;
 	flex: 999 0 160px;
 	min-width: 160px;
+	height: var(--icon-toggle-button-size);
 	padding: 0 14px;
 	border-radius: 999px;
-	background: var(--soft-background-color);
-	color: var(--soft-text-color);
+	background: var(--background-color);
+	color: var(--muted-text-color);
 	scroll-margin-top: 12px;
 }
 
@@ -55,7 +56,8 @@
 .activity-list-search input {
 	flex: 1;
 	min-width: 0;
-	padding: 7px 0;
+	align-self: stretch;
+	padding: 0;
 	border: none;
 	outline: none;
 	background: transparent;
